@@ -1,0 +1,3234 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Deux Rives · Registre des réservations 2026</title>
+  <!-- Polices éditoriales & japonaises + chasse fixe pour données chiffrées -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Serif+JP:wght@500;700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- SDK officiel Supabase JS v2 -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    /* ==========================================================================
+       1. VARIABLES DE DESIGN & PALETTE WASHI / UKIYO-E (CLAIR & SOMBRE)
+       ========================================================================== */
+    :root {
+      --washi: #f6f1e7;
+      --washi-deep: #efe8d8;
+      --papier: #fbf8f1;
+      --papier-elev: #fdfbf6;
+      --sumi: #1c1b18;
+      --gris: #665f54;
+      --bois: #5a4331;
+      --trait: #d6cbb6;
+      --shu: #b8332a;       /* Vermillon Hanko */
+      --shu-clair: rgba(184, 51, 42, 0.11);
+      --shu-glow: rgba(184, 51, 42, 0.28);
+      --ai: #264366;        /* Indigo Aizome */
+      --ai-clair: rgba(38, 67, 102, 0.12);
+      --kin: #b58938;       /* Or Kinpaku */
+      --matcha: #4b6b52;    /* Vert Bambou / Matcha */
+      --matcha-clair: rgba(75, 107, 82, 0.13);
+      --ombre: 0 10px 30px -12px rgba(28, 27, 24, 0.13);
+      --ombre-hover: 0 18px 36px -12px rgba(184, 51, 42, 0.22);
+      --font-serif: "Cormorant Garamond", "Noto Serif JP", Georgia, serif;
+      --font-jp: "Noto Serif JP", serif;
+      --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", monospace;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --washi: #161411;
+        --washi-deep: #1e1b17;
+        --papier: #211e1a;
+        --papier-elev: #28241f;
+        --sumi: #ede6d6;
+        --gris: #a69d8e;
+        --bois: #cbb198;
+        --trait: #3d372e;
+        --shu: #e05248;
+        --shu-clair: rgba(224, 82, 72, 0.16);
+        --shu-glow: rgba(224, 82, 72, 0.34);
+        --ai: #6d95c4;
+        --ai-clair: rgba(109, 149, 196, 0.16);
+        --kin: #d6aa56;
+        --matcha: #78a382;
+        --matcha-clair: rgba(120, 163, 130, 0.16);
+        --ombre: 0 12px 32px -12px rgba(0, 0, 0, 0.55);
+        --ombre-hover: 0 18px 38px -12px rgba(224, 82, 72, 0.35);
+      }
+    }
+
+    [data-theme="dark"] {
+      --washi: #161411;
+      --washi-deep: #1e1b17;
+      --papier: #211e1a;
+      --papier-elev: #28241f;
+      --sumi: #ede6d6;
+      --gris: #a69d8e;
+      --bois: #cbb198;
+      --trait: #3d372e;
+      --shu: #e05248;
+      --shu-clair: rgba(224, 82, 72, 0.16);
+      --shu-glow: rgba(224, 82, 72, 0.34);
+      --ai: #6d95c4;
+      --ai-clair: rgba(109, 149, 196, 0.16);
+      --kin: #d6aa56;
+      --matcha: #78a382;
+      --matcha-clair: rgba(120, 163, 130, 0.16);
+      --ombre: 0 12px 32px -12px rgba(0, 0, 0, 0.55);
+      --ombre-hover: 0 18px 38px -12px rgba(224, 82, 72, 0.35);
+    }
+
+    /* ==========================================================================
+       2. TEXTURE PAPIER WASHI, FOND & ARCHITECTURE GLOBALE
+       ========================================================================== */
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--washi);
+      color: var(--sumi);
+      font-family: var(--font-sans);
+      line-height: 1.58;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      position: relative;
+      overflow-x: hidden;
+      background-color: var(--washi);
+      background-image:
+        radial-gradient(circle at 14% 18%, rgba(184, 51, 42, 0.035) 0%, transparent 45%),
+        radial-gradient(circle at 86% 78%, rgba(38, 67, 102, 0.045) 0%, transparent 45%),
+        repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(90, 67, 49, 0.016) 2px, rgba(90, 67, 49, 0.016) 4px),
+        repeating-linear-gradient(90deg, transparent, transparent 3px, rgba(90, 67, 49, 0.013) 3px, rgba(90, 67, 49, 0.013) 6px);
+    }
+
+    /* Filigranes latéraux (bambous) */
+    .margin-watermark {
+      position: fixed;
+      top: 10vh;
+      width: 135px;
+      height: 80vh;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.085;
+      color: var(--matcha);
+      transition: opacity 0.4s ease;
+    }
+    .margin-watermark.left { left: 0; }
+    .margin-watermark.right { right: 0; transform: scaleX(-1); }
+
+    @media (max-width: 1400px) {
+      .margin-watermark { opacity: 0.04; width: 85px; }
+    }
+    @media (max-width: 920px) {
+      .margin-watermark { display: none; }
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 5rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ==========================================================================
+       3. EN-TÊTE ESTAMPE UKIYO-E & BARRE DE SYNCHRONISATION SUPABASE
+       ========================================================================== */
+    .hero-frame {
+      position: relative;
+      background: var(--papier);
+      border: 1.5px solid var(--trait);
+      border-radius: 16px;
+      padding: 2.15rem 2rem 1.75rem;
+      box-shadow: var(--ombre);
+      overflow: hidden;
+      margin-bottom: 1.4rem;
+    }
+
+    .hero-frame::before {
+      content: "";
+      position: absolute;
+      inset: 7px;
+      border: 1px solid var(--trait);
+      border-radius: 11px;
+      pointer-events: none;
+      opacity: 0.75;
+    }
+
+    .corner-ornament {
+      position: absolute;
+      width: 44px;
+      height: 44px;
+      color: var(--shu);
+      opacity: 0.65;
+      pointer-events: none;
+      z-index: 2;
+      transition: opacity 0.3s ease;
+    }
+    .hero-frame:hover .corner-ornament { opacity: 0.95; }
+    .corner-tl { top: 10px; left: 10px; }
+    .corner-tr { top: 10px; right: 10px; transform: rotate(90deg); }
+    .corner-br { bottom: 10px; right: 10px; transform: rotate(180deg); }
+    .corner-bl { bottom: 10px; left: 10px; transform: rotate(270deg); }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.22fr 1fr;
+      gap: 2rem;
+      align-items: center;
+      position: relative;
+      z-index: 2;
+    }
+
+    @media (max-width: 900px) {
+      .hero-grid { grid-template-columns: 1fr; gap: 1.4rem; }
+      .hero-frame { padding: 1.65rem 1.25rem 1.4rem; }
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 0.78rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--shu);
+      font-weight: 700;
+      margin-bottom: 0.45rem;
+    }
+
+    .hero-title-wrap {
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(2.15rem, 4.2vw, 3.25rem);
+      font-weight: 700;
+      line-height: 1.06;
+      margin: 0;
+      color: var(--sumi);
+      letter-spacing: -0.01em;
+    }
+
+    h1 span.sub-h1 {
+      display: block;
+      font-size: clamp(1.15rem, 2vw, 1.5rem);
+      font-weight: 600;
+      font-style: italic;
+      color: var(--bois);
+      margin-top: 0.3rem;
+    }
+
+    .hanko-seal {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      border: 2px solid var(--shu);
+      border-radius: 6px;
+      color: var(--shu);
+      font-family: var(--font-jp);
+      font-weight: 900;
+      font-size: 0.76rem;
+      line-height: 1.05;
+      letter-spacing: 0.04em;
+      flex-shrink: 0;
+      background: rgba(184, 51, 42, 0.05);
+      box-shadow: inset 0 0 0 1px rgba(184, 51, 42, 0.25);
+      transform: rotate(-3deg);
+      transition: transform 0.35s ease, background 0.35s ease;
+      user-select: none;
+    }
+
+    .hanko-seal:hover {
+      transform: rotate(0deg) scale(1.08);
+      background: rgba(184, 51, 42, 0.12);
+    }
+
+    .hanko-mini {
+      width: 32px;
+      height: 32px;
+      font-size: 0.62rem;
+      border-width: 1.5px;
+      border-radius: 5px;
+    }
+
+    .hero-lead {
+      margin: 0.85rem 0 1.15rem;
+      color: var(--gris);
+      font-size: 0.94rem;
+      max-width: 58ch;
+    }
+
+    /* Cartouche de synchronisation Supabase en direct */
+    .supabase-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.55rem;
+      padding: 0.55rem 0.75rem;
+      background: var(--washi-deep);
+      border: 1px solid var(--trait);
+      border-radius: 10px;
+    }
+
+    .db-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.3rem 0.7rem;
+      border-radius: 7px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: var(--papier);
+      border: 1px solid var(--trait);
+      color: var(--sumi);
+    }
+
+    .db-badge.is-live {
+      border-color: var(--matcha);
+      color: var(--matcha);
+      background: var(--matcha-clair);
+    }
+
+    .db-badge.is-error {
+      border-color: var(--shu);
+      color: var(--shu);
+      background: var(--shu-clair);
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.45); opacity: 0.55; }
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+      animation: pulseDot 2s ease-in-out infinite;
+    }
+
+    .room-filter-select {
+      padding: 0.32rem 0.65rem;
+      border-radius: 7px;
+      border: 1px solid var(--trait);
+      background: var(--papier);
+      color: var(--sumi);
+      font-family: var(--font-sans);
+      font-size: 0.79rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-sync, .theme-btn {
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.38rem;
+      padding: 0.32rem 0.72rem;
+      border-radius: 7px;
+      font-size: 0.79rem;
+      font-family: var(--font-sans);
+      background: var(--papier);
+      border: 1px solid var(--trait);
+      color: var(--bois);
+      font-weight: 700;
+      transition: all 0.25s ease;
+    }
+
+    .btn-sync:hover, .theme-btn:hover {
+      border-color: var(--shu);
+      background: var(--shu);
+      color: #fbf8f1;
+    }
+
+    /* Bannière d'alerte RLS / Diagnostic Supabase si 0 ligne ou erreur */
+    .rls-alert {
+      display: none;
+      margin-top: 0.9rem;
+      padding: 0.85rem 1rem;
+      border-radius: 10px;
+      border: 1.5px solid var(--shu);
+      background: var(--shu-clair);
+      color: var(--sumi);
+      font-size: 0.84rem;
+    }
+    .rls-alert.visible { display: block; }
+    .rls-alert code {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      background: var(--papier);
+      padding: 0.15rem 0.4rem;
+      border-radius: 4px;
+      border: 1px solid var(--trait);
+    }
+
+    /* Estampe principale interactive */
+    .ukiyoe-stage {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1.5px solid var(--trait);
+      background: linear-gradient(180deg, #efe7d4 0%, #f8f2e4 62%, #d8e0e5 100%);
+      box-shadow: inset 0 0 24px rgba(28, 27, 24, 0.08);
+      cursor: crosshair;
+    }
+
+    [data-theme="dark"] .ukiyoe-stage {
+      background: linear-gradient(180deg, #1d2229 0%, #2a2621 62%, #19242e 100%);
+    }
+
+    .ukiyoe-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    @keyframes floatCloud {
+      0%, 100% { transform: translateX(0px); }
+      50% { transform: translateX(8px); }
+    }
+    @keyframes craneGlide {
+      0%, 100% { transform: translate(0px, 0px); }
+      50% { transform: translate(-6px, -4px); }
+    }
+    @keyframes waterShimmer {
+      0%, 100% { opacity: 0.45; transform: scaleX(1); }
+      50% { opacity: 0.85; transform: scaleX(1.04); }
+    }
+    @keyframes sakuraDrift {
+      0% { transform: translate(0, 0) rotate(0deg); opacity: 0; }
+      15% { opacity: 0.9; }
+      85% { opacity: 0.85; }
+      100% { transform: translate(65px, 95px) rotate(240deg); opacity: 0; }
+    }
+
+    .cloud-drift { animation: floatCloud 11s ease-in-out infinite; }
+    .crane-fly { animation: craneGlide 8s ease-in-out infinite; }
+    .water-reflect { transform-origin: center; animation: waterShimmer 5s ease-in-out infinite; }
+    .petal-particle { pointer-events: none; animation: sakuraDrift 4.5s ease-in-out forwards; }
+
+    /* ==========================================================================
+       4. NAVIGATION RAPIDE DES 12 MOIS
+       ========================================================================== */
+    .month-nav {
+      position: sticky;
+      top: 0.65rem;
+      z-index: 40;
+      background: rgba(251, 248, 241, 0.92);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--trait);
+      border-radius: 12px;
+      padding: 0.5rem 0.75rem;
+      margin-bottom: 1.85rem;
+      box-shadow: 0 8px 24px -10px rgba(28, 27, 24, 0.14);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.35rem;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .month-nav { background: rgba(33, 30, 26, 0.92); }
+    }
+    [data-theme="dark"] .month-nav { background: rgba(33, 30, 26, 0.92); }
+
+    .month-nav a {
+      position: relative;
+      text-decoration: none;
+      color: var(--sumi);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 0.36rem 0.65rem;
+      border-radius: 8px;
+      overflow: hidden;
+      z-index: 1;
+      transition: color 0.3s ease, transform 0.25s ease;
+    }
+
+    .month-nav a::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: var(--shu);
+      border-radius: 8px;
+      transform: scale(0.35);
+      opacity: 0;
+      z-index: -1;
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+    }
+
+    .month-nav a:hover,
+    .month-nav a.active-month {
+      color: #fbf8f1;
+      transform: translateY(-1px);
+    }
+
+    .month-nav a:hover::before,
+    .month-nav a.active-month::before {
+      transform: scale(1);
+      opacity: 1;
+    }
+
+    /* ==========================================================================
+       5. SÉPARATEURS JAPONAIS & TITRES DE SECTIONS
+       ========================================================================== */
+    .jp-divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      margin: 2.6rem 0 1.9rem;
+      opacity: 0.85;
+    }
+
+    .jp-divider-line {
+      flex: 1;
+      height: 14px;
+      background-repeat: repeat-x;
+      background-position: center;
+      opacity: 0.55;
+    }
+
+    .pattern-asanoha {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='14' viewBox='0 0 28 14'%3E%3Cpath d='M0 7 L7 0 L14 7 L7 14 Z M14 7 L21 0 L28 7 L21 14 Z M7 0 L7 14 M21 0 L21 14 M0 7 L28 7' fill='none' stroke='%23b8332a' stroke-width='0.9'/%3E%3C/svg%3E");
+    }
+
+    .pattern-shippo {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='14' viewBox='0 0 24 14'%3E%3Ccircle cx='6' cy='7' r='6' fill='none' stroke='%23264366' stroke-width='0.95'/%3E%3Ccircle cx='18' cy='7' r='6' fill='none' stroke='%23264366' stroke-width='0.95'/%3E%3Ccircle cx='12' cy='7' r='6' fill='none' stroke='%23b8332a' stroke-width='0.85'/%3E%3C/svg%3E");
+    }
+
+    .pattern-kikko {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='14' viewBox='0 0 24 14'%3E%3Cpolygon points='6,1 12,4 12,10 6,13 0,10 0,4' fill='none' stroke='%234b6b52' stroke-width='0.95'/%3E%3Cpolygon points='18,1 24,4 24,10 18,13 12,10 12,4' fill='none' stroke='%234b6b52' stroke-width='0.95'/%3E%3C/svg%3E");
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .section-title-group {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    h2 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.55rem, 2.6vw, 2.05rem);
+      font-weight: 700;
+      margin: 0;
+      color: var(--sumi);
+      line-height: 1.15;
+    }
+
+    .section-kanji {
+      font-family: var(--font-jp);
+      font-size: 0.8rem;
+      color: var(--shu);
+      letter-spacing: 0.12em;
+      font-weight: 600;
+    }
+
+    /* ==========================================================================
+       6. CARTES KPI « L’ANNÉE EN UN REGARD » (.shoji) AVEC REFLET CURSEUR
+       ========================================================================== */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 1rem;
+    }
+
+    @media (max-width: 1100px) {
+      .kpi-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 640px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .kpi-grid .shoji:last-child { grid-column: span 2; }
+    }
+
+    .shoji {
+      --mx: 50%;
+      --my: 50%;
+      position: relative;
+      background: var(--papier);
+      border: 1.5px solid var(--trait);
+      border-radius: 13px;
+      padding: 1.25rem 1.1rem;
+      box-shadow: var(--ombre);
+      overflow: hidden;
+      transition:
+        transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.35s ease,
+        box-shadow 0.35s ease;
+    }
+
+    .shoji::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(220px circle at var(--mx) var(--my), var(--shu-clair), transparent 75%);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      pointer-events: none;
+    }
+
+    .shoji::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: 0%;
+      height: 3px;
+      background: var(--shu);
+      transform: translateX(-50%);
+      transition: width 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .shoji:hover {
+      transform: translateY(-4px);
+      border-color: var(--shu);
+      box-shadow: var(--ombre-hover);
+    }
+
+    .shoji:hover::before { opacity: 1; }
+    .shoji:hover::after { width: 100%; }
+
+    .shoji-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--gris);
+      margin-bottom: 0.45rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.3rem;
+    }
+
+    .shoji-label span:last-child {
+      font-family: var(--font-jp);
+      color: var(--shu);
+      font-size: 0.72rem;
+    }
+
+    @keyframes kpiPulse {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.05); color: var(--shu); }
+      100% { transform: scale(1.02); }
+    }
+
+    .shoji-value {
+      font-family: var(--font-serif);
+      font-size: clamp(1.55rem, 2.3vw, 2.05rem);
+      font-weight: 700;
+      color: var(--sumi);
+      line-height: 1.15;
+      margin-bottom: 0.4rem;
+      display: inline-block;
+      font-variant-numeric: tabular-nums;
+      transition: color 0.3s ease, transform 0.3s ease;
+    }
+
+    .shoji:hover .shoji-value {
+      animation: kpiPulse 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .shoji-sub {
+      font-size: 0.78rem;
+      color: var(--bois);
+      line-height: 1.42;
+    }
+
+    /* ==========================================================================
+       7. CARTES D'ANALYSE DYNAMIQUE
+       ========================================================================== */
+    .analysis-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.25rem;
+    }
+
+    @media (max-width: 820px) {
+      .analysis-grid { grid-template-columns: 1fr; }
+    }
+
+    .insight-card {
+      position: relative;
+      background: var(--papier);
+      border: 1px solid var(--trait);
+      border-radius: 13px;
+      padding: 1.4rem 1.5rem;
+      box-shadow: var(--ombre);
+      overflow: hidden;
+      transition:
+        transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.38s ease,
+        border-color 0.35s ease;
+    }
+
+    .insight-card:hover {
+      transform: translateY(-4px) rotate(-0.3deg);
+      border-color: var(--bois);
+      box-shadow: var(--ombre-hover);
+    }
+
+    .insight-watermark {
+      position: absolute;
+      right: -10px;
+      bottom: -12px;
+      width: 112px;
+      height: 112px;
+      color: var(--shu);
+      opacity: 0.05;
+      transform: scale(0.88) rotate(-12deg);
+      transition: opacity 0.45s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+
+    .insight-card:hover .insight-watermark {
+      opacity: 0.15;
+      transform: scale(1.04) rotate(0deg);
+    }
+
+    .insight-card h3 {
+      position: relative;
+      display: inline-block;
+      font-family: var(--font-serif);
+      font-size: 1.28rem;
+      font-weight: 700;
+      margin: 0 0 0.75rem;
+      padding-bottom: 0.32rem;
+      color: var(--sumi);
+    }
+
+    .insight-card h3::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 28px;
+      height: 2.5px;
+      background: var(--shu);
+      border-radius: 2px;
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .insight-card:hover h3::after { width: 100%; }
+
+    .insight-card ul {
+      position: relative;
+      z-index: 1;
+      margin: 0;
+      padding-left: 1.15rem;
+      font-size: 0.89rem;
+      color: var(--gris);
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .insight-card li strong {
+      color: var(--sumi);
+    }
+
+    /* ==========================================================================
+       8. GRAPHIQUES À BARRES SYNCHRONISÉS
+       ========================================================================== */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.25rem;
+    }
+
+    @media (max-width: 860px) {
+      .charts-grid { grid-template-columns: 1fr; }
+    }
+
+    .chart-card {
+      background: var(--papier);
+      border: 1px solid var(--trait);
+      border-radius: 13px;
+      padding: 1.35rem 1.4rem;
+      box-shadow: var(--ombre);
+      transition: border-color 0.3s ease;
+    }
+
+    .chart-card:hover { border-color: var(--bois); }
+
+    .chart-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 0.95rem;
+      border-bottom: 1px dashed var(--trait);
+      padding-bottom: 0.5rem;
+    }
+
+    .chart-head h3 {
+      font-family: var(--font-serif);
+      font-size: 1.22rem;
+      margin: 0;
+      color: var(--sumi);
+    }
+
+    .chart-unit {
+      font-size: 0.76rem;
+      color: var(--gris);
+      font-weight: 600;
+    }
+
+    .bar-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.38rem;
+    }
+
+    .bar-list.has-hover .b:not(.is-active) {
+      opacity: 0.44;
+    }
+
+    .b {
+      display: grid;
+      grid-template-columns: 3.1rem 1fr 5.1rem;
+      align-items: center;
+      gap: 0.65rem;
+      padding: 0.22rem 0.45rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: opacity 0.25s ease, background-color 0.25s ease, transform 0.25s ease;
+    }
+
+    .b:hover,
+    .b.is-active,
+    .b.sync-highlight {
+      opacity: 1 !important;
+      background-color: var(--shu-clair);
+      transform: translateX(3px);
+    }
+
+    .b-month {
+      font-size: 0.79rem;
+      font-weight: 700;
+      color: var(--bois);
+      transition: color 0.2s ease;
+    }
+
+    .b:hover .b-month,
+    .b.is-active .b-month,
+    .b.sync-highlight .b-month {
+      color: var(--shu);
+    }
+
+    .b-track {
+      height: 11px;
+      background: var(--washi-deep);
+      border: 1px solid var(--trait);
+      border-radius: 999px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    @keyframes shimmerSlide {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(220%); }
+    }
+
+    .b-fill {
+      height: 100%;
+      width: var(--w, 0%);
+      background: linear-gradient(90deg, var(--ai), var(--shu));
+      border-radius: 999px;
+      position: relative;
+      overflow: hidden;
+      transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1), filter 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .b-fill.tone-ai { background: linear-gradient(90deg, #4b6d8f, var(--ai)); }
+    .b-fill.tone-kin { background: linear-gradient(90deg, var(--bois), var(--kin)); }
+    .b-fill.tone-matcha { background: linear-gradient(90deg, #638a6b, var(--matcha)); }
+
+    .b-fill::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 45%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+      transform: translateX(-100%);
+    }
+
+    .b:hover .b-fill::before,
+    .b.is-active .b-fill::before,
+    .b.sync-highlight .b-fill::before {
+      animation: shimmerSlide 1.25s ease-in-out infinite;
+    }
+
+    .b:hover .b-fill,
+    .b.is-active .b-fill,
+    .b.sync-highlight .b-fill {
+      box-shadow: 0 0 10px var(--shu-glow);
+      filter: brightness(1.08);
+    }
+
+    .b-val {
+      text-align: right;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--sumi);
+    }
+
+    /* ==========================================================================
+       9. TABLEAUX DE DONNÉES, VISEUR CROISÉ (CROSSHAIR) & ÉDITION EN DIRECT
+       ========================================================================== */
+    .table-card {
+      background: var(--papier);
+      border: 1px solid var(--trait);
+      border-radius: 13px;
+      box-shadow: var(--ombre);
+      overflow: hidden;
+    }
+
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.81rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    thead th {
+      position: relative;
+      background: var(--washi-deep);
+      color: var(--bois);
+      font-weight: 700;
+      text-align: left;
+      padding: 0.68rem 0.65rem;
+      border-bottom: 1.5px solid var(--trait);
+      white-space: nowrap;
+      cursor: pointer;
+      user-select: none;
+      transition: color 0.25s ease, background-color 0.25s ease;
+    }
+
+    thead th.num,
+    tbody td.num,
+    tfoot td.num {
+      text-align: right;
+      font-family: var(--font-mono);
+      font-size: 0.77rem;
+    }
+
+    thead th::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      width: 0%;
+      height: 2.5px;
+      background: var(--shu);
+      transform: translateX(-50%);
+      transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    thead th:hover::after,
+    thead th.col-hover::after {
+      width: 100%;
+    }
+
+    thead th:hover,
+    thead th.col-hover {
+      color: var(--shu);
+      background-color: var(--shu-clair);
+    }
+
+    tbody tr {
+      border-bottom: 1px solid rgba(214, 203, 182, 0.45);
+      transition: background-color 0.16s ease;
+    }
+
+    tbody tr:last-child { border-bottom: none; }
+
+    tbody td {
+      padding: 0.5rem 0.65rem;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    tbody tr td:first-child {
+      border-left: 3px solid transparent;
+      transition: border-color 0.2s ease;
+    }
+
+    tbody tr:hover td:first-child,
+    tbody tr.sync-row td:first-child {
+      border-left-color: var(--shu);
+    }
+
+    tbody tr:hover,
+    tbody tr.sync-row {
+      background-color: rgba(184, 51, 42, 0.07);
+    }
+
+    tbody tr:hover td.key-metric {
+      font-weight: 700;
+      color: var(--shu);
+    }
+
+    td.col-hover {
+      background-color: rgba(38, 67, 102, 0.08);
+    }
+
+    tbody tr:hover td.col-hover {
+      background-color: rgba(184, 51, 42, 0.15);
+      font-weight: 700;
+    }
+
+    tfoot td {
+      background: var(--washi-deep);
+      font-weight: 700;
+      padding: 0.72rem 0.65rem;
+      border-top: 1.5px solid var(--trait);
+      color: var(--sumi);
+    }
+
+    /* Cellules d'occupation td.o avec jauge animée */
+    td.o {
+      position: relative;
+      font-weight: 700;
+      cursor: help;
+      overflow: hidden;
+      border-radius: 4px;
+    }
+
+    td.o::before {
+      content: "";
+      position: absolute;
+      left: 4px;
+      right: 4px;
+      bottom: 3px;
+      height: 3px;
+      border-radius: 3px;
+      background: linear-gradient(90deg, var(--ai), var(--shu));
+      transform-origin: left;
+      transform: scaleX(calc(var(--p, 0) / 100));
+      opacity: 0.58;
+      transition: height 0.25s ease, opacity 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    td.o:hover::before {
+      height: 5px;
+      opacity: 1;
+      box-shadow: 0 0 8px var(--shu-glow);
+    }
+
+    td.o:hover {
+      color: var(--shu);
+      background-color: var(--shu-clair) !important;
+    }
+
+    /* Cellules éditables en double-clic */
+    td.editable-cell {
+      cursor: cell;
+    }
+    td.editable-cell:hover {
+      outline: 1px dashed var(--shu);
+      outline-offset: -2px;
+    }
+
+    /* Badges typologiques */
+    .badge-room {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.12rem 0.5rem;
+      border-radius: 6px;
+      border: 1px solid transparent;
+    }
+    .badge-room.std { background: var(--ai-clair); color: var(--ai); border-color: rgba(38, 67, 102, 0.25); }
+    .badge-room.sup { background: var(--matcha-clair); color: var(--matcha); border-color: rgba(75, 107, 82, 0.25); }
+    .badge-room.sui { background: var(--shu-clair); color: var(--shu); border-color: rgba(184, 51, 42, 0.25); }
+
+    .badge-period {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.12rem 0.48rem;
+      border-radius: 6px;
+      background: var(--washi-deep);
+      border: 1px solid var(--trait);
+      color: var(--bois);
+    }
+
+    /* ==========================================================================
+       10. LEXIQUE & CONTRÔLES DU REGISTRE DÉTAILLÉ
+       ========================================================================== */
+    .lexique-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 0.75rem;
+    }
+
+    .lex-item {
+      background: var(--papier);
+      border: 1px solid var(--trait);
+      border-radius: 10px;
+      padding: 0.78rem 0.95rem;
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+
+    .lex-item:hover {
+      transform: translateY(-2px);
+      border-color: var(--shu);
+    }
+
+    .lex-term {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--shu);
+      font-size: 0.8rem;
+      margin-bottom: 0.2rem;
+    }
+
+    .lex-desc {
+      font-size: 0.8rem;
+      color: var(--gris);
+    }
+
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65rem;
+      margin-bottom: 1.25rem;
+      background: var(--papier);
+      border: 1px solid var(--trait);
+      border-radius: 12px;
+      padding: 0.75rem 1rem;
+    }
+
+    .search-input {
+      padding: 0.45rem 0.8rem;
+      border-radius: 8px;
+      border: 1px solid var(--trait);
+      background: var(--washi);
+      color: var(--sumi);
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      min-width: 210px;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--shu);
+    }
+
+    .btn-washi {
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.45rem 0.88rem;
+      border-radius: 8px;
+      font-family: var(--font-sans);
+      font-size: 0.81rem;
+      font-weight: 700;
+      border: 1px solid var(--trait);
+      background: var(--washi);
+      color: var(--sumi);
+      transition: all 0.25s ease;
+    }
+
+    .btn-washi:hover {
+      border-color: var(--shu);
+      color: var(--shu);
+      transform: translateY(-1px);
+    }
+
+    .btn-washi.is-active {
+      background: var(--shu);
+      border-color: var(--shu);
+      color: #fbf8f1;
+    }
+
+    body.essential-view .col-extra {
+      display: none;
+    }
+
+    /* ==========================================================================
+       11. VOLETS MENSUELS (<details>) & ANIMATION FLORALE SVG
+       ========================================================================== */
+    .months-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    details.month-panel {
+      background: var(--papier);
+      border: 1.5px solid var(--trait);
+      border-radius: 13px;
+      box-shadow: var(--ombre);
+      overflow: hidden;
+      transition: border-color 0.3s ease;
+    }
+
+    details.month-panel[open] { border-color: var(--bois); }
+
+    details.month-panel summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 0.92rem 1.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      background: var(--papier);
+      transition: background-color 0.25s ease;
+      user-select: none;
+    }
+
+    details.month-panel summary::-webkit-details-marker { display: none; }
+    details.month-panel summary:hover { background: var(--shu-clair); }
+
+    .summary-left {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .flower-icon {
+      width: 28px;
+      height: 28px;
+      color: var(--shu);
+      flex-shrink: 0;
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), filter 0.3s ease;
+    }
+
+    details.month-panel summary:hover .flower-icon,
+    details.month-panel[open] .flower-icon {
+      transform: rotate(45deg) scale(1.16);
+      filter: drop-shadow(0 2px 5px var(--shu-glow));
+    }
+
+    .month-title {
+      font-family: var(--font-serif);
+      font-size: 1.32rem;
+      font-weight: 700;
+      color: var(--sumi);
+    }
+
+    .month-jp {
+      font-family: var(--font-jp);
+      font-size: 0.78rem;
+      color: var(--gris);
+      font-weight: 500;
+      margin-left: 0.45rem;
+    }
+
+    .summary-stats {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      font-size: 0.8rem;
+      color: var(--bois);
+    }
+
+    .summary-pill {
+      padding: 0.22rem 0.58rem;
+      border-radius: 6px;
+      background: var(--washi-deep);
+      border: 1px solid var(--trait);
+      font-weight: 600;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+    }
+
+    .chevron-icon {
+      width: 18px;
+      height: 18px;
+      color: var(--shu);
+      transition: transform 0.3s ease;
+    }
+
+    details.month-panel[open] .chevron-icon { transform: rotate(180deg); }
+
+    /* ==========================================================================
+       12. MODALE LÉGÈRE D'ÉDITION EN DIRECT & INFOBULLE FLOTTANTE
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 9000;
+      background: rgba(28, 27, 24, 0.55);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      background: var(--papier-elev);
+      border: 1.5px solid var(--shu);
+      border-radius: 14px;
+      padding: 1.5rem;
+      width: 100%;
+      max-width: 460px;
+      box-shadow: 0 24px 50px -12px rgba(0, 0, 0, 0.4);
+    }
+
+    .modal-box h3 {
+      font-family: var(--font-serif);
+      font-size: 1.4rem;
+      margin: 0 0 0.35rem;
+      color: var(--sumi);
+    }
+
+    .modal-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+      margin: 1rem 0;
+    }
+
+    .modal-field label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--gris);
+      margin-bottom: 0.25rem;
+    }
+
+    .modal-field input {
+      width: 100%;
+      padding: 0.45rem 0.6rem;
+      border-radius: 7px;
+      border: 1px solid var(--trait);
+      background: var(--washi);
+      color: var(--sumi);
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.6rem;
+      margin-top: 1rem;
+    }
+
+    #washi-tooltip {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 9999;
+      pointer-events: none;
+      opacity: 0;
+      transform: translate3d(-9999px, -9999px, 0) scale(0.94);
+      background: var(--papier-elev);
+      color: var(--sumi);
+      border: 1.5px solid var(--shu);
+      border-radius: 10px;
+      padding: 0.6rem 0.85rem;
+      box-shadow: 0 14px 30px -8px rgba(28, 27, 24, 0.28);
+      font-size: 0.79rem;
+      line-height: 1.45;
+      min-width: 205px;
+      max-width: 280px;
+      transition: opacity 0.16s ease, transform 0.16s ease;
+    }
+
+    #washi-tooltip.visible { opacity: 1; }
+
+    .tt-head {
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 0.98rem;
+      color: var(--shu);
+      border-bottom: 1px dashed var(--trait);
+      padding-bottom: 0.25rem;
+      margin-bottom: 0.35rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .tt-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.8rem;
+    }
+
+    .tt-bar-wrap {
+      margin-top: 0.4rem;
+      height: 5px;
+      background: var(--washi-deep);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--trait);
+    }
+
+    .tt-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--ai), var(--shu));
+      border-radius: 999px;
+    }
+
+    /* Toast de notification */
+    #toast-msg {
+      position: fixed;
+      bottom: 1.4rem;
+      left: 1.4rem;
+      z-index: 9500;
+      background: var(--papier-elev);
+      border: 1.5px solid var(--matcha);
+      color: var(--sumi);
+      padding: 0.65rem 1rem;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      box-shadow: var(--ombre);
+      transform: translateY(120%);
+      opacity: 0;
+      transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #toast-msg.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    /* ==========================================================================
+       13. PIED DE PAGE & BOUTON RETOUR EN HAUT
+       ========================================================================== */
+    .footer-frame {
+      position: relative;
+      margin-top: 3.5rem;
+      background: var(--papier);
+      border: 1.5px solid var(--trait);
+      border-radius: 15px;
+      padding: 2rem 1.75rem;
+      text-align: center;
+      box-shadow: var(--ombre);
+      overflow: hidden;
+    }
+
+    .footer-frame::before {
+      content: "";
+      position: absolute;
+      inset: 6px;
+      border: 1px solid var(--trait);
+      border-radius: 10px;
+      pointer-events: none;
+    }
+
+    .footer-seals {
+      display: flex;
+      justify-content: center;
+      gap: 0.85rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .back-to-top {
+      position: fixed;
+      right: 1.4rem;
+      bottom: 1.4rem;
+      z-index: 60;
+      width: 50px;
+      height: 54px;
+      border-radius: 12px;
+      border: 1.5px solid var(--shu);
+      background: var(--papier-elev);
+      color: var(--shu);
+      box-shadow: 0 10px 25px -6px rgba(184, 51, 42, 0.35);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(14px);
+      transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .back-to-top.show {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    .back-to-top:hover {
+      background: var(--shu);
+      color: #fbf8f1;
+      transform: translateY(-4px) scale(1.05);
+    }
+
+    .back-to-top span {
+      font-family: var(--font-jp);
+      font-size: 0.64rem;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Filigranes latéraux de bambous -->
+  <svg class="margin-watermark left" viewBox="0 0 140 600" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <path d="M18 600 V40 M42 600 V110" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M12 500 H24 M12 380 H24 M12 260 H24 M12 140 H24" stroke="currentColor" stroke-width="2"/>
+    <path d="M36 530 H48 M36 410 H48 M36 290 H48 M36 170 H48" stroke="currentColor" stroke-width="2"/>
+    <path d="M22 260 C55 245, 78 232, 95 215 C75 238, 52 252, 22 260 Z" fill="currentColor"/>
+    <path d="M22 260 C60 262, 85 268, 108 258 C82 272, 55 268, 22 260 Z" fill="currentColor"/>
+    <path d="M44 170 C75 152, 96 135, 114 115 C92 140, 70 158, 44 170 Z" fill="currentColor"/>
+    <path d="M18 380 C48 362, 72 350, 92 332 C70 356, 46 370, 18 380 Z" fill="currentColor"/>
+  </svg>
+
+  <svg class="margin-watermark right" viewBox="0 0 140 600" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <path d="M18 600 V40 M42 600 V110" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M12 500 H24 M12 380 H24 M12 260 H24 M12 140 H24" stroke="currentColor" stroke-width="2"/>
+    <path d="M36 530 H48 M36 410 H48 M36 290 H48 M36 170 H48" stroke="currentColor" stroke-width="2"/>
+    <path d="M22 260 C55 245, 78 232, 95 215 C75 238, 52 252, 22 260 Z" fill="currentColor"/>
+    <path d="M22 260 C60 262, 85 268, 108 258 C82 272, 55 268, 22 260 Z" fill="currentColor"/>
+    <path d="M44 170 C75 152, 96 135, 114 115 C92 140, 70 158, 44 170 Z" fill="currentColor"/>
+    <path d="M18 380 C48 362, 72 350, 92 332 C70 356, 46 370, 18 380 Z" fill="currentColor"/>
+  </svg>
+
+  <!-- Infobulle flottante papier washi -->
+  <div id="washi-tooltip" role="tooltip" aria-hidden="true"></div>
+  <!-- Toast de confirmation temps réel -->
+  <div id="toast-msg" role="status" aria-live="polite"></div>
+
+  <!-- Modale légère d'édition rapide d'une ligne Supabase -->
+  <div class="modal-backdrop" id="edit-modal" aria-hidden="true">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 id="modal-title">Modifier l’entrée #</h3>
+        <div class="hanko-seal hanko-mini"><span>更</span><span>新</span></div>
+      </div>
+      <p id="modal-subtitle" style="margin:0;font-size:0.82rem;color:var(--gris);"></p>
+      <form id="edit-form">
+        <input type="hidden" id="edit-id" />
+        <div class="modal-grid">
+          <div class="modal-field">
+            <label for="edit-prix">Prix affiché (€)</label>
+            <input type="number" step="0.01" id="edit-prix" required />
+          </div>
+          <div class="modal-field">
+            <label for="edit-occ">Chambres occupées</label>
+            <input type="number" step="1" min="0" id="edit-occ" required />
+          </div>
+          <div class="modal-field">
+            <label for="edit-arr">Arrivées totales</label>
+            <input type="number" step="1" min="0" id="edit-arr" required />
+          </div>
+          <div class="modal-field">
+            <label for="edit-annul">Annulations</label>
+            <input type="number" step="1" min="0" id="edit-annul" required />
+          </div>
+          <div class="modal-field">
+            <label for="edit-ca-brut">CA Brut (€)</label>
+            <input type="number" step="0.01" id="edit-ca-brut" required />
+          </div>
+          <div class="modal-field">
+            <label for="edit-comm">Commissions OTA (€)</label>
+            <input type="number" step="0.01" id="edit-comm" required />
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-washi" id="modal-cancel">Annuler</button>
+          <button type="submit" class="btn-washi is-active">Enregistrer dans Supabase</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="container" id="top">
+    <!-- ======================================================================
+         EN-TÊTE ESTAMPE UKIYO-E & STATUT SUPABASE TEMPS RÉEL
+         ====================================================================== -->
+    <header class="hero-frame">
+      <svg class="corner-ornament corner-tl" viewBox="0 0 44 44" fill="none">
+        <path d="M2 2 H34 L42 10 M2 2 V34 L10 42 M2 14 H14 V2 M2 24 H24 V2" stroke="currentColor" stroke-width="1.3"/>
+        <polygon points="10,10 16,13 16,19 10,22 4,19 4,13" stroke="currentColor" stroke-width="1.1"/>
+      </svg>
+      <svg class="corner-ornament corner-tr" viewBox="0 0 44 44" fill="none">
+        <path d="M2 2 H34 L42 10 M2 2 V34 L10 42 M2 14 H14 V2 M2 24 H24 V2" stroke="currentColor" stroke-width="1.3"/>
+        <polygon points="10,10 16,13 16,19 10,22 4,19 4,13" stroke="currentColor" stroke-width="1.1"/>
+      </svg>
+      <svg class="corner-ornament corner-br" viewBox="0 0 44 44" fill="none">
+        <path d="M2 2 H34 L42 10 M2 2 V34 L10 42 M2 14 H14 V2 M2 24 H24 V2" stroke="currentColor" stroke-width="1.3"/>
+        <polygon points="10,10 16,13 16,19 10,22 4,19 4,13" stroke="currentColor" stroke-width="1.1"/>
+      </svg>
+      <svg class="corner-ornament corner-bl" viewBox="0 0 44 44" fill="none">
+        <path d="M2 2 H34 L42 10 M2 2 V34 L10 42 M2 14 H14 V2 M2 24 H24 V2" stroke="currentColor" stroke-width="1.3"/>
+        <polygon points="10,10 16,13 16,19 10,22 4,19 4,13" stroke="currentColor" stroke-width="1.1"/>
+      </svg>
+
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">
+            <span>二〇二六年度 · 宿泊台帳</span>
+            <span>•</span>
+            <span>Supabase Realtime · reservations_hotel</span>
+          </div>
+          <div class="hero-title-wrap">
+            <h1>
+              Deux Rives
+              <span class="sub-h1">Registre des réservations 2026</span>
+            </h1>
+            <div class="hanko-seal" title="Cachet officiel : Année 2026 (二〇二六)">
+              <span>二〇</span>
+              <span>二六</span>
+            </div>
+          </div>
+          <p class="hero-lead">
+            Chronique interactive connectée en direct à votre table Supabase <strong>reservations_hotel</strong> : suivi des 20 indicateurs quotidiens, mix de distribution (Direct, Booking, Expedia, Agences), chiffre d’affaires net et analyse saisonnière.
+          </p>
+
+          <!-- Barre de statut Supabase + Filtre par chambre + Actualisation -->
+          <div class="supabase-bar">
+            <span class="db-badge" id="db-status-badge">
+              <span class="pulse-dot"></span>
+              <span id="db-status-text">Connexion à Supabase...</span>
+            </span>
+
+            <select id="room-filter" class="room-filter-select" aria-label="Filtrer par type de chambre">
+              <option value="ALL">Toutes les chambres</option>
+            </select>
+
+            <button type="button" class="btn-sync" id="btn-refresh" title="Recharger les données depuis Supabase">
+              <span>↻</span> Actualiser
+            </button>
+
+            <button type="button" class="theme-btn" id="theme-toggle" aria-label="Basculer le thème clair ou sombre">
+              <span>◐</span>
+              <span id="theme-label">Mode Nuit</span>
+            </button>
+          </div>
+
+          <!-- Bannière d'aide RLS si aucune donnée n'est renvoyée -->
+          <div class="rls-alert" id="rls-alert" role="alert">
+            <strong>Diagnostic Supabase :</strong> <span id="rls-alert-msg"></span>
+          </div>
+        </div>
+
+        <!-- Estampe Ukiyo-e animée -->
+        <div class="ukiyoe-stage" id="ukiyoe-stage" title="Survolez l'estampe pour faire éclore les pétales de sakura">
+          <svg class="ukiyoe-svg" id="ukiyoe-svg" viewBox="0 0 480 270" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="fujiGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#264366" />
+                <stop offset="100%" stop-color="#17283d" />
+              </linearGradient>
+              <linearGradient id="goldCloud" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#b58938" stop-opacity="0.15" />
+                <stop offset="50%" stop-color="#b58938" stop-opacity="0.48" />
+                <stop offset="100%" stop-color="#b58938" stop-opacity="0.15" />
+              </linearGradient>
+              <linearGradient id="waterGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#264366" stop-opacity="0.28" />
+                <stop offset="100%" stop-color="#264366" stop-opacity="0.52" />
+              </linearGradient>
+            </defs>
+
+            <!-- Soleil vermillon -->
+            <circle cx="330" cy="86" r="44" fill="#b8332a" opacity="0.88" />
+            <circle cx="330" cy="86" r="52" fill="none" stroke="#b8332a" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.5" />
+
+            <!-- Nuages Suyari-gasumi -->
+            <g class="cloud-drift">
+              <path d="M35 52 H155 C163 52 163 62 155 62 H95 C88 62 88 71 95 71 H185 C192 71 192 80 185 80 H60 C52 80 52 71 60 71 H110 C116 71 116 62 110 62 H35 C28 62 28 52 35 52 Z" fill="url(#goldCloud)" />
+              <path d="M275 34 H435 C441 34 441 42 435 42 H340 C334 42 334 50 340 50 H415 C421 50 421 58 415 58 H295 C289 58 289 50 295 50 H365 C370 50 370 42 365 42 H275 C269 42 269 34 275 34 Z" fill="url(#goldCloud)" />
+            </g>
+
+            <!-- Mont Fuji -->
+            <path d="M120 188 Q210 142 246 76 Q254 72 262 76 Q298 142 396 188 Z" fill="url(#fujiGrad)" />
+            <path d="M246 76 Q254 72 262 76 L278 106 L268 101 L260 111 L253 102 L245 110 L237 101 L229 106 Z" fill="#fbf8f1" />
+
+            <!-- Grues Tsuru -->
+            <g class="crane-fly" stroke="#1c1b18" stroke-width="1.6" fill="none" stroke-linecap="round">
+              <path d="M175 64 Q184 54 192 62 Q200 54 209 64" />
+              <circle cx="192" cy="61" r="1.4" fill="#b8332a" stroke="none" />
+              <path d="M206 46 Q213 38 220 45 Q227 38 234 46" />
+              <circle cx="220" cy="44" r="1.2" fill="#b8332a" stroke="none" />
+              <path d="M152 82 Q158 76 164 81 Q170 76 176 82" />
+            </g>
+
+            <!-- Lac & reflets -->
+            <rect x="0" y="188" width="480" height="82" fill="url(#waterGrad)" />
+            <g class="water-reflect" stroke="#fbf8f1" stroke-width="1.1" stroke-linecap="round" opacity="0.55">
+              <line x1="215" y1="202" x2="295" y2="202" />
+              <line x1="228" y1="214" x2="282" y2="214" />
+              <line x1="305" y1="208" x2="355" y2="208" stroke="#b8332a" />
+              <line x1="315" y1="222" x2="345" y2="222" stroke="#b8332a" />
+              <line x1="110" y1="236" x2="185" y2="236" />
+              <line x1="260" y1="248" x2="340" y2="248" />
+            </g>
+
+            <!-- Colline & Pagode -->
+            <path d="M0 188 Q75 154 155 188 Z" fill="#3a332a" />
+            <g transform="translate(56, 108)" fill="#1c1b18">
+              <rect x="17" y="0" width="2" height="14" fill="#b8332a" />
+              <path d="M6 16 Q18 12 30 16 L34 19 L2 19 Z" />
+              <rect x="10" y="19" width="16" height="9" fill="#5a4331" />
+              <path d="M3 28 Q18 24 33 28 L38 32 L-2 32 Z" />
+              <rect x="8" y="32" width="20" height="10" fill="#5a4331" />
+              <path d="M0 42 Q18 37 36 42 L41 46 L-5 46 Z" />
+              <rect x="7" y="46" width="22" height="16" fill="#5a4331" />
+            </g>
+
+            <!-- Torii vermillon -->
+            <g transform="translate(362, 152)">
+              <rect x="10" y="14" width="4.5" height="46" fill="#b8332a" />
+              <rect x="42" y="14" width="4.5" height="46" fill="#b8332a" />
+              <path d="M0 10 Q28 15 56 10 L54 15 Q28 19 2 15 Z" fill="#1c1b18" />
+              <rect x="3" y="14" width="50" height="4.5" fill="#b8332a" />
+              <rect x="6" y="24" width="44" height="3.5" fill="#b8332a" />
+              <rect x="26" y="18" width="4.5" height="6" fill="#1c1b18" />
+            </g>
+
+            <!-- Branche de sakura -->
+            <g>
+              <path d="M-8 18 Q55 24 115 62 Q145 80 175 88" stroke="#3b2b20" stroke-width="4.5" fill="none" stroke-linecap="round" />
+              <path d="M62 34 Q88 18 118 20" stroke="#3b2b20" stroke-width="2.5" fill="none" stroke-linecap="round" />
+              <path d="M98 52 Q115 68 134 76" stroke="#3b2b20" stroke-width="2" fill="none" stroke-linecap="round" />
+              <g fill="#f7cfd4" stroke="#b8332a" stroke-width="0.6">
+                <circle cx="42" cy="24" r="6" />
+                <circle cx="76" cy="28" r="7" />
+                <circle cx="114" cy="22" r="5.5" />
+                <circle cx="105" cy="54" r="6.5" />
+                <circle cx="142" cy="74" r="6" />
+                <circle cx="168" cy="86" r="5" />
+                <circle cx="24" cy="40" r="5" />
+              </g>
+              <g fill="#b8332a">
+                <circle cx="42" cy="24" r="1.5" />
+                <circle cx="76" cy="28" r="1.8" />
+                <circle cx="114" cy="22" r="1.4" />
+                <circle cx="105" cy="54" r="1.6" />
+                <circle cx="142" cy="74" r="1.5" />
+              </g>
+            </g>
+
+            <g id="sakura-petals-layer"></g>
+
+            <!-- Cartouche vertical d'estampe -->
+            <g transform="translate(445, 16)">
+              <rect x="0" y="0" width="22" height="72" rx="3" fill="#fbf8f1" stroke="#b8332a" stroke-width="1.2" opacity="0.92" />
+              <text x="11" y="18" text-anchor="middle" font-family="Noto Serif JP, serif" font-size="11" font-weight="700" fill="#1c1b18">両</text>
+              <text x="11" y="34" text-anchor="middle" font-family="Noto Serif JP, serif" font-size="11" font-weight="700" fill="#1c1b18">岸</text>
+              <text x="11" y="50" text-anchor="middle" font-family="Noto Serif JP, serif" font-size="11" font-weight="700" fill="#b8332a">春</text>
+              <text x="11" y="65" text-anchor="middle" font-family="Noto Serif JP, serif" font-size="11" font-weight="700" fill="#b8332a">景</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </header>
+
+    <!-- ======================================================================
+         NAVIGATION RAPIDE DES 12 MOIS
+         ====================================================================== -->
+    <nav class="month-nav" aria-label="Navigation rapide par mois">
+      <a href="#m-01" data-month-link="1">Jan</a>
+      <a href="#m-02" data-month-link="2">Fév</a>
+      <a href="#m-03" data-month-link="3">Mar</a>
+      <a href="#m-04" data-month-link="4">Avr</a>
+      <a href="#m-05" data-month-link="5">Mai</a>
+      <a href="#m-06" data-month-link="6">Juin</a>
+      <a href="#m-07" data-month-link="7">Juil</a>
+      <a href="#m-08" data-month-link="8">Août</a>
+      <a href="#m-09" data-month-link="9">Sep</a>
+      <a href="#m-10" data-month-link="10">Oct</a>
+      <a href="#m-11" data-month-link="11">Nov</a>
+      <a href="#m-12" data-month-link="12">Déc</a>
+    </nav>
+
+    <!-- ======================================================================
+         SECTION 1 : L’ANNÉE EN UN REGARD (5 INDICATEURS CLÉS .shoji)
+         ====================================================================== -->
+    <section aria-labelledby="sec-kpi">
+      <div class="section-header">
+        <div class="section-title-group">
+          <div class="hanko-seal hanko-mini" title="Sceau : Mizuho / Abondance">
+            <span>瑞</span><span>穂</span>
+          </div>
+          <div>
+            <h2 id="sec-kpi">L’année en un regard</h2>
+            <span class="section-kanji">年間主要指標 · Indicateurs consolidés depuis Supabase</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="kpi-grid" id="kpi-grid">
+        <article class="shoji">
+          <div class="shoji-label"><span>CA Net Annuel</span><span>純売上高</span></div>
+          <div class="shoji-value" id="kpi-ca-net"></div>
+          <div class="shoji-sub" id="kpi-ca-net-sub">Lecture depuis Supabase…</div>
+        </article>
+
+        <article class="shoji">
+          <div class="shoji-label"><span>Taux d’occupation</span><span>稼働率</span></div>
+          <div class="shoji-value" id="kpi-occ"></div>
+          <div class="shoji-sub" id="kpi-occ-sub">Lecture depuis Supabase…</div>
+        </article>
+
+        <article class="shoji">
+          <div class="shoji-label"><span>Tarif moyen (ADR)</span><span>平均単価</span></div>
+          <div class="shoji-value" id="kpi-adr"></div>
+          <div class="shoji-sub" id="kpi-adr-sub">Lecture depuis Supabase…</div>
+        </article>
+
+        <article class="shoji">
+          <div class="shoji-label"><span>Arrivées totales</span><span>到着総数</span></div>
+          <div class="shoji-value" id="kpi-arr"></div>
+          <div class="shoji-sub" id="kpi-arr-sub">Lecture depuis Supabase…</div>
+        </article>
+
+        <article class="shoji">
+          <div class="shoji-label"><span>Part ventes directes</span><span>直接予約率</span></div>
+          <div class="shoji-value" id="kpi-direct"></div>
+          <div class="shoji-sub" id="kpi-direct-sub">Lecture depuis Supabase…</div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Séparateur décoratif Asanoha -->
+    <div class="jp-divider" aria-hidden="true">
+      <div class="jp-divider-line pattern-asanoha"></div>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+        <circle cx="12" cy="12" r="9" stroke="#b8332a" stroke-width="1.3"/>
+        <circle cx="12" cy="12" r="3" fill="#b8332a"/>
+      </svg>
+      <div class="jp-divider-line pattern-asanoha"></div>
+    </div>
+
+    <!-- ======================================================================
+         SECTION 2 : ANALYSE DYNAMIQUE DU REGISTRE (4 CARTES)
+         ====================================================================== -->
+    <section aria-labelledby="sec-analyse">
+      <div class="section-header">
+        <div class="section-title-group">
+          <div>
+            <h2 id="sec-analyse">Analyse dynamique du registre</h2>
+            <span class="section-kanji">データ分析 · Synthèse calculée automatiquement sur les enregistrements actifs</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="analysis-grid">
+        <article class="insight-card">
+          <svg class="insight-watermark" viewBox="0 0 100 100" fill="currentColor">
+            <path d="M50 10 C56 26, 70 26, 62 42 C78 38, 84 52, 68 58 C78 72, 64 82, 54 68 C48 84, 34 78, 42 62 C26 66, 22 52, 38 46 C26 34, 38 22, 50 34 Z"/>
+          </svg>
+          <h3>Performance par type de chambre</h3>
+          <ul id="insight-rooms">
+            <li>Chargement de la ventilation par catégorie de chambre…</li>
+          </ul>
+        </article>
+
+        <article class="insight-card">
+          <svg class="insight-watermark" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="5">
+            <rect x="16" y="16" width="68" height="68" rx="10" />
+            <text x="50" y="62" text-anchor="middle" font-family="Noto Serif JP, serif" font-size="38" font-weight="900" fill="currentColor" stroke="none">風</text>
+          </svg>
+          <h3>Mix de distribution &amp; Commissions</h3>
+          <ul id="insight-channels">
+            <li>Calcul des parts Direct, Booking, Expedia et Agences…</li>
+          </ul>
+        </article>
+
+        <article class="insight-card">
+          <svg class="insight-watermark" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4">
+            <circle cx="50" cy="50" r="36" />
+            <circle cx="50" cy="50" r="22" />
+            <line x1="50" y1="8" x2="50" y2="92" />
+            <line x1="8" y1="50" x2="92" y2="50" />
+          </svg>
+          <h3>Dynamique saisonnière (Sommets &amp; Creux)</h3>
+          <ul id="insight-season">
+            <li>Analyse des extrema mensuels en cours…</li>
+          </ul>
+        </article>
+
+        <article class="insight-card">
+          <svg class="insight-watermark" viewBox="0 0 100 100" fill="currentColor">
+            <path d="M20 80 Q50 20 80 80 L65 80 Q50 48 35 80 Z" />
+          </svg>
+          <h3>Positionnement tarifaire &amp; Déperdition</h3>
+          <ul id="insight-pricing">
+            <li>Comparaison prix affiché vs prix marché et taux d’annulation…</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- Séparateur décoratif Shippō -->
+    <div class="jp-divider" aria-hidden="true">
+      <div class="jp-divider-line pattern-shippo"></div>
+      <svg width="26" height="26" viewBox="0 0 26 26" fill="none">
+        <polygon points="13,2 24,13 13,24 2,13" stroke="#264366" stroke-width="1.4"/>
+        <circle cx="13" cy="13" r="3" fill="#b8332a"/>
+      </svg>
+      <div class="jp-divider-line pattern-shippo"></div>
+    </div>
+
+    <!-- ======================================================================
+         SECTION 3 : L’ANNÉE EN IMAGES (4 GRAPHIQUES À BARRES SYNCHRONISÉS)
+         ====================================================================== -->
+    <section aria-labelledby="sec-charts">
+      <div class="section-header">
+        <div class="section-title-group">
+          <div class="hanko-seal hanko-mini" title="Sceau : Fūga / Élégance">
+            <span>風</span><span>雅</span>
+          </div>
+          <div>
+            <h2 id="sec-charts">L’année en images</h2>
+            <span class="section-kanji">月別推移図 · Survolez un mois pour synchroniser les 4 graphiques et la synthèse</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="charts-grid" id="charts-container">
+        <div class="chart-card">
+          <div class="chart-head">
+            <h3>Chiffre d’affaires net mensuel</h3>
+            <span class="chart-unit">€ net (après commissions)</span>
+          </div>
+          <div class="bar-list" data-chart="caNet"></div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-head">
+            <h3>Taux d’occupation mensuel</h3>
+            <span class="chart-unit">% de capacité occupée</span>
+          </div>
+          <div class="bar-list" data-chart="occ"></div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-head">
+            <h3>Arrivées mensuelles</h3>
+            <span class="chart-unit">nombre d’arrivées</span>
+          </div>
+          <div class="bar-list" data-chart="arr"></div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-head">
+            <h3>Commissions OTA mensuelles</h3>
+            <span class="chart-unit">en euros (€)</span>
+          </div>
+          <div class="bar-list" data-chart="comm"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Séparateur décoratif Kikkō -->
+    <div class="jp-divider" aria-hidden="true">
+      <div class="jp-divider-line pattern-kikko"></div>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+        <polygon points="12,2 21,7 21,17 12,22 3,17 3,7" stroke="#4b6b52" stroke-width="1.3"/>
+        <circle cx="12" cy="12" r="2.5" fill="#b8332a"/>
+      </svg>
+      <div class="jp-divider-line pattern-kikko"></div>
+    </div>
+
+    <!-- ======================================================================
+         SECTION 4 : TABLEAU DES PÉRIODES DE L’ANNÉE (GROUPEMENT PAR periode)
+         ====================================================================== -->
+    <section aria-labelledby="sec-periodes">
+      <div class="section-header">
+        <div class="section-title-group">
+          <div>
+            <h2 id="sec-periodes">Les périodes de l’année 2026</h2>
+            <span class="section-kanji">季節区分表 · Regroupement dynamique selon la colonne « periode »</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-card">
+        <div class="table-scroll">
+          <table class="interactive-table">
+            <thead>
+              <tr>
+                <th>Période</th>
+                <th>Plage de dates</th>
+                <th class="num">Entrées</th>
+                <th class="num">Capacité</th>
+                <th class="num">Ch. occ.</th>
+                <th class="num">Occ. %</th>
+                <th class="num">Prix moy.</th>
+                <th class="num">Arrivées</th>
+                <th class="num">CA Brut</th>
+                <th class="num">CA Net</th>
+              </tr>
+            </thead>
+            <tbody id="periodes-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Séparateur décoratif Asanoha -->
+    <div class="jp-divider" aria-hidden="true">
+      <div class="jp-divider-line pattern-asanoha"></div>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+        <circle cx="12" cy="12" r="9" stroke="#b8332a" stroke-width="1.3"/>
+        <path d="M12 6 V18 M6 12 H18" stroke="#b8332a" stroke-width="1.3"/>
+      </svg>
+      <div class="jp-divider-line pattern-asanoha"></div>
+    </div>
+
+    <!-- ======================================================================
+         SECTION 5 : LEXIQUE DES 20 COLONNES SUPABASE
+         ====================================================================== -->
+    <section aria-labelledby="sec-lexique">
+      <div class="section-header">
+        <div class="section-title-group">
+          <div>
+            <h2 id="sec-lexique">Lexique des 20 colonnes du registre</h2>
+            <span class="section-kanji">用語集 · Correspondance exacte avec le schéma reservations_hotel</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="lexique-grid">
+        <div class="lex-item"><div class="lex-term">id · date · jour</div><div class="lex-desc">Identifiant unique, date calendaire (AAAA-MM-JJ) et jour de la semaine.</div></div>
+        <div class="lex-item"><div class="lex-term">periode · type_chambre</div><div class="lex-desc">Saison tarifaire appliquée et catégorie d’hébergement concernée.</div></div>
+        <div class="lex-item"><div class="lex-term">capacite · chambres_occupees</div><div class="lex-desc">Nombre total de chambres disponibles et chambres effectivement louées.</div></div>
+        <div class="lex-item"><div class="lex-term">prix_eur · prix_marche_eur</div><div class="lex-desc">Tarif affiché par la maison Deux Rives comparé au tarif moyen du marché.</div></div>
+        <div class="lex-item"><div class="lex-term">reservations_brutes · annulations</div><div class="lex-desc">Volume initial de réservations enregistrées et désistements avant arrivée.</div></div>
+        <div class="lex-item"><div class="lex-term">arrivees · no_shows</div><div class="lex-desc">Hôtes accueillis le jour J et non-présentations sans annulation préalable.</div></div>
+        <div class="lex-item"><div class="lex-term">arrivees_direct · booking · expedia · agences</div><div class="lex-desc">Ventilation exacte des arrivées par canal de distribution.</div></div>
+        <div class="lex-item"><div class="lex-term">ca_brut_eur · commissions_eur · ca_net_eur</div><div class="lex-desc">Chiffre d’affaires hébergement brut, commissions versées aux OTA et revenu net.</div></div>
+      </div>
+    </section>
+
+    <!-- Séparateur décoratif Shippō -->
+    <div class="jp-divider" aria-hidden="true">
+      <div class="jp-divider-line pattern-shippo"></div>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+        <circle cx="12" cy="12" r="8" stroke="#264366" stroke-width="1.3"/>
+        <circle cx="12" cy="12" r="3" fill="#264366"/>
+      </svg>
+      <div class="jp-divider-line pattern-shippo"></div>
+    </div>
+
+    <!-- ======================================================================
+         SECTION 6 : SYNTHÈSE MENSUELLE COMPLÈTE (12 MOIS + TOTAL)
+         ====================================================================== -->
+    <section aria-labelledby="sec-synthese">
+      <div class="section-header">
+        <div class="section-title-group">
+          <div>
+            <h2 id="sec-synthese">Synthèse mensuelle complète</h2>
+            <span class="section-kanji">月次総括表 · Agrégation temps réel des 12 mois</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-card">
+        <div class="table-scroll">
+          <table class="interactive-table" id="synthese-table">
+            <thead>
+              <tr>
+                <th>Mois</th>
+                <th class="num">Lignes</th>
+                <th class="num">Capacité</th>
+                <th class="num">Ch. occ.</th>
+                <th class="num">Occ. %</th>
+                <th class="num">Prix moy.</th>
+                <th class="num">Marché moy.</th>
+                <th class="num">Arrivées</th>
+                <th class="num">Direct</th>
+                <th class="num">CA Brut</th>
+                <th class="num">Comm. OTA</th>
+                <th class="num">CA Net</th>
+              </tr>
+            </thead>
+            <tbody id="synthese-tbody"></tbody>
+            <tfoot id="synthese-tfoot"></tfoot>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Séparateur décoratif Kikkō -->
+    <div class="jp-divider" aria-hidden="true">
+      <div class="jp-divider-line pattern-kikko"></div>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+        <polygon points="12,2 21,7 21,17 12,22 3,17 3,7" stroke="#b8332a" stroke-width="1.3"/>
+        <circle cx="12" cy="12" r="3" fill="#b8332a"/>
+      </svg>
+      <div class="jp-divider-line pattern-kikko"></div>
+    </div>
+
+    <!-- ======================================================================
+         SECTION 7 : REGISTRE DÉTAILLÉ DES 12 MOIS (20 COLONNES SUPABASE)
+         ====================================================================== -->
+    <section aria-labelledby="sec-registre">
+      <div class="section-header">
+        <div class="section-title-group">
+          <div>
+            <h2 id="sec-registre">Registre détaillé des réservations 2026</h2>
+            <span class="section-kanji">日次宿泊記録 · Double-cliquez sur une ligne pour la modifier directement dans Supabase</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls-bar">
+        <input type="search" id="search-box" class="search-input" placeholder="Rechercher date, jour, période, chambre…" aria-label="Rechercher dans le registre" />
+        <button type="button" class="btn-washi" id="btn-expand-all"><span>＋</span> Tout déplier</button>
+        <button type="button" class="btn-washi" id="btn-collapse-all"><span>－</span> Tout replier</button>
+        <button type="button" class="btn-washi" id="btn-essential-view" aria-pressed="false"><span>◈</span> Vue essentielle</button>
+        <span style="margin-left:auto;font-size:0.79rem;color:var(--gris);" id="view-status-label">
+          Affichage : 20 colonnes complètes
+        </span>
+      </div>
+
+      <div class="months-stack" id="months-container"></div>
+    </section>
+
+    <!-- ======================================================================
+         PIED DE PAGE ORNEMENTÉ
+         ====================================================================== -->
+    <footer class="footer-frame">
+      <svg class="corner-ornament corner-tl" viewBox="0 0 44 44" fill="none"><path d="M2 2 H34 L42 10 M2 2 V34 L10 42" stroke="currentColor" stroke-width="1.3"/></svg>
+      <svg class="corner-ornament corner-tr" viewBox="0 0 44 44" fill="none"><path d="M2 2 H34 L42 10 M2 2 V34 L10 42" stroke="currentColor" stroke-width="1.3"/></svg>
+      <svg class="corner-ornament corner-br" viewBox="0 0 44 44" fill="none"><path d="M2 2 H34 L42 10 M2 2 V34 L10 42" stroke="currentColor" stroke-width="1.3"/></svg>
+      <svg class="corner-ornament corner-bl" viewBox="0 0 44 44" fill="none"><path d="M2 2 H34 L42 10 M2 2 V34 L10 42" stroke="currentColor" stroke-width="1.3"/></svg>
+
+      <div class="footer-seals">
+        <div class="hanko-seal hanko-mini"><span>二〇</span><span>二六</span></div>
+        <div class="hanko-seal hanko-mini"><span>両</span><span>岸</span></div>
+        <div class="hanko-seal hanko-mini"><span>瑞</span><span>穂</span></div>
+      </div>
+      <p style="font-family:var(--font-serif);font-size:1.2rem;font-weight:700;margin:0 0 0.35rem;color:var(--sumi);">
+        Deux Rives · Registre des réservations 2026
+      </p>
+      <p style="font-size:0.82rem;color:var(--gris);margin:0;">
+        Connecté en temps réel à Supabase (<code style="font-family:var(--font-mono)">reservations_hotel</code>) · Édition papier washi numérique.
+      </p>
+    </footer>
+  </div>
+
+  <!-- Bouton retour en haut -->
+  <button type="button" class="back-to-top" id="back-to-top" title="Remonter en haut du registre" aria-label="Retour en haut">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 19V5M5 12l7-7 7 7" />
+    </svg>
+    <span>天頂</span>
+  </button>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ======================================================================
+         1. CONFIGURATION SUPABASE & INITIALISATION CLIENT
+         ====================================================================== */
+      const SUPABASE_URL = "https://ilihztfilynwmkyhqjcb.supabase.co";
+      const SUPABASE_KEY = "sb_publishable_TjSH8m6mMlQbHuqlncprbw_W2va1bbL";
+      const TABLE_NAME = "reservations_hotel";
+
+      const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+      let allRawRows = [];
+      let activeRoomFilter = "ALL";
+      let searchQuery = "";
+      let isDataLoaded = false;
+
+      const MONTHS_INFO = [
+        { id: 1, slug: "m-01", short: "Jan", name: "Janvier", jp: "睦月 · Mutsuki", flower: "pin" },
+        { id: 2, slug: "m-02", short: "Fév", name: "Février", jp: "如月 · Kisaragi", flower: "ume" },
+        { id: 3, slug: "m-03", short: "Mar", name: "Mars", jp: "弥生 · Yayoi", flower: "momo" },
+        { id: 4, slug: "m-04", short: "Avr", name: "Avril", jp: "卯月 · Uzuki", flower: "sakura" },
+        { id: 5, slug: "m-05", short: "Mai", name: "Mai", jp: "皐月 · Satsuki", flower: "fuji" },
+        { id: 6, slug: "m-06", short: "Juin", name: "Juin", jp: "水無月 · Minazuki", flower: "ajisai" },
+        { id: 7, slug: "m-07", short: "Juil", name: "Juillet", jp: "文月 · Fumizuki", flower: "asagao" },
+        { id: 8, slug: "m-08", short: "Août", name: "Août", jp: "葉月 · Hazuki", flower: "hasu" },
+        { id: 9, slug: "m-09", short: "Sep", name: "Septembre", jp: "長月 · Nagatsuki", flower: "higan" },
+        { id: 10, slug: "m-10", short: "Oct", name: "Octobre", jp: "神無月 · Kannazuki", flower: "kiku" },
+        { id: 11, slug: "m-11", short: "Nov", name: "Novembre", jp: "霜月 · Shimotsuki", flower: "momiji" },
+        { id: 12, slug: "m-12", short: "Déc", name: "Décembre", jp: "師走 · Shiwasu", flower: "tsubaki" }
+      ];
+
+      const FLOWER_SVGS = {
+        pin: `<svg class="flower-icon" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 4 L8 15 H13 L6 23 H26 L19 15 H24 Z"/><line x1="16" y1="23" x2="16" y2="29"/></svg>`,
+        ume: `<svg class="flower-icon" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="16" cy="9" r="4.5"/><circle cx="22.5" cy="14" r="4.5"/><circle cx="20" cy="21.5" r="4.5"/><circle cx="12" cy="21.5" r="4.5"/><circle cx="9.5" cy="14" r="4.5"/><circle cx="16" cy="16" r="2.2" fill="currentColor"/></svg>`,
+        momo: `<svg class="flower-icon" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M16 5 C19 10, 20 13, 16 16 C12 13, 13 10, 16 5 Z"/><path d="M26 14 C22 18, 19 19, 16 16 C19 12, 22 12, 26 14 Z"/><path d="M22 25 C17 22, 16 19, 16 16 C20 17, 22 20, 22 25 Z"/><path d="M10 25 C10 20, 12 17, 16 16 C16 19, 15 22, 10 25 Z"/><path d="M6 14 C10 12, 13 12, 16 16 C13 19, 10 18, 6 14 Z"/></svg>`,
+        sakura: `<svg class="flower-icon" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M16 4 L18 7 L20 4 C21 9, 19 13, 16 16 C13 13, 11 9, 12 4 L14 7 Z"/><path d="M27 13 L25 16 L28 17 C24 19, 20 18, 16 16 C19 13, 23 11, 27 13 Z"/><path d="M23 26 L20 25 L20 28 C17 25, 16 20, 16 16 C19 18, 22 22, 23 26 Z"/><path d="M9 26 C10 22, 13 18, 16 16 C16 20, 15 25, 12 28 L12 25 Z"/><path d="M5 13 C9 11, 13 13, 16 16 C12 18, 8 19, 4 17 L7 16 Z"/></svg>`,
+        fuji: `<svg class="flower-icon" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 8 H26"/><circle cx="11" cy="13" r="2.2"/><circle cx="16" cy="13" r="2.2"/><circle cx="21" cy="13" r="2.2"/><circle cx="13.5" cy="18.5" r="2"/><circle cx="18.5" cy="18.5" r="2"/><circle cx="16" cy="24" r="1.8"/></svg>`,
+        ajisai: `<svg class="flower-icon" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="16" cy="16" r="10" stroke-dasharray="3 2"/><circle cx="13" cy="13" r="2.5"/><circle cx="19" cy="13" r="2.5"/><circle cx="13" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/></svg>`,
+        asagao: `<svg class="flower-icon" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7"><polygon points="16,5 26,12 22,25 10,25 6,12"/><circle cx="16" cy="16" r="3"/></svg>`,
+        hasu: `<svg class="flower-icon" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M16 6 C20 12, 20 18, 16 23 C12 18, 12 12, 16 6 Z"/><path d="M9 11 C14 14, 15 19, 15 23 C10 21, 8 16, 9 11 Z"/><path d="M23 11 C24 16, 22 21, 17 23 C17 19, 18 14, 23 11 Z"/><path d="M6 24 H26"/></svg>`,
+        higan: `<svg class="flower-icon" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M16 16 C12 8, 6 9, 5 14 M16 16 C20 8, 26 9, 27 14 M16 16 C10 16, 6 21, 8 25 M16 16 C22 16, 26 21, 24 25 M16 16 V28"/></svg>`,
+        kiku: `<svg class="flower-icon" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="16" cy="16" r="3.5"/><path d="M16 4 V11 M16 21 V28 M4 16 H11 M21 16 H28 M7.5 7.5 L12.5 12.5 M19.5 19.5 L24.5 24.5 M24.5 7.5 L19.5 12.5 M12.5 19.5 L7.5 24.5"/></svg>`,
+        momiji: `<svg class="flower-icon" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M16 4 L18 12 L25 9 L20 16 L27 20 L19 20 L16 27 L13 20 L5 20 L12 16 L7 9 L14 12 Z"/></svg>`,
+        tsubaki: `<svg class="flower-icon" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="16" cy="16" r="10"/><circle cx="16" cy="16" r="4.5"/><circle cx="16" cy="16" r="1.5" fill="currentColor"/></svg>`
+      };
+
+      /* Formatage FR */
+      const num = (v) => (v === null || v === undefined || isNaN(Number(v)) ? 0 : Number(v));
+      const fmtInt = (n) => Math.round(num(n)).toLocaleString("fr-FR");
+      const fmtDec = (n, d = 1) => num(n).toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d });
+      const fmtEur = (n, d = 2) => num(n).toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d }) + " €";
+
+      function formatDateFR(dateStr) {
+        if (!dateStr) return "—";
+        const parts = String(dateStr).split("T")[0].split("-");
+        if (parts.length === 3) return `${parts[2]}/${parts[1]}/${parts[0]}`;
+        return dateStr;
+      }
+
+      function getMonthFromDate(dateStr) {
+        if (!dateStr) return 1;
+        const parts = String(dateStr).split("T")[0].split("-");
+        if (parts.length >= 2) {
+          const m = parseInt(parts[1], 10);
+          if (m >= 1 && m <= 12) return m;
+        }
+        return 1;
+      }
+
+      function showToast(message) {
+        const toast = document.getElementById("toast-msg");
+        toast.textContent = message;
+        toast.classList.add("show");
+        clearTimeout(toast._timer);
+        toast._timer = setTimeout(() => toast.classList.remove("show"), 3600);
+      }
+
+      /* ======================================================================
+         2. CHARGEMENT PAGINÉ SUPABASE (> 1000 LIGNES SANS TRONCATURE)
+         ====================================================================== */
+      async function fetchAllReservations(silent = false) {
+        const badge = document.getElementById("db-status-badge");
+        const statusText = document.getElementById("db-status-text");
+        const rlsAlert = document.getElementById("rls-alert");
+        const rlsAlertMsg = document.getElementById("rls-alert-msg");
+
+        if (!silent) {
+          badge.className = "db-badge";
+          statusText.textContent = "Interrogation de Supabase…";
+        }
+
+        try {
+          const pageSize = 1000;
+          let from = 0;
+          let collected = [];
+          let keepFetching = true;
+
+          while (keepFetching) {
+            const { data, error } = await supabaseClient
+              .from(TABLE_NAME)
+              .select(
+                "id, date, jour, periode, type_chambre, capacite, prix_eur, prix_marche_eur, reservations_brutes, annulations, arrivees, no_shows, chambres_occupees, arrivees_direct, arrivees_booking, arrivees_expedia, arrivees_agences, ca_brut_eur, commissions_eur, ca_net_eur"
+              )
+              .order("date", { ascending: true })
+              .order("id", { ascending: true })
+              .range(from, from + pageSize - 1);
+
+            if (error) throw error;
+
+            if (data && data.length > 0) {
+              collected = collected.concat(data);
+              if (data.length < pageSize) {
+                keepFetching = false;
+              } else {
+                from += pageSize;
+              }
+            } else {
+              keepFetching = false;
+            }
+          }
+
+          allRawRows = collected;
+          isDataLoaded = true;
+
+          if (allRawRows.length === 0) {
+            badge.className = "db-badge is-error";
+            statusText.textContent = "0 ligne reçue (RLS ou table vide)";
+            rlsAlert.classList.add("visible");
+            rlsAlertMsg.innerHTML =
+              `La connexion à <code>${TABLE_NAME}</code> a réussi, mais 0 ligne a été retournée. Vérifiez dans <strong>Supabase &gt; Authentication &gt; Policies</strong> qu'une politique <code>SELECT</code> est bien activée pour le rôle public <code>anon</code>.`;
+          } else {
+            rlsAlert.classList.remove("visible");
+            badge.className = "db-badge is-live";
+            statusText.textContent = `Base Supabase connectée · ${fmtInt(allRawRows.length)} lignes lues`;
+            populateRoomFilter(allRawRows);
+          }
+
+          recomputeAndRender();
+        } catch (err) {
+          console.error("Erreur Supabase :", err);
+          isDataLoaded = false;
+          badge.className = "db-badge is-error";
+          statusText.textContent = "Erreur de lecture Supabase";
+          rlsAlert.classList.add("visible");
+          rlsAlertMsg.innerHTML =
+            `Impossible de lire la table <code>${TABLE_NAME}</code> (${err.message || "Erreur réseau"}). Vérifiez l'URL du projet, la clé publique et les règles RLS.`;
+        }
+      }
+
+      function populateRoomFilter(rows) {
+        const select = document.getElementById("room-filter");
+        if (!select) return;
+        const currentVal = select.value;
+        const types = Array.from(new Set(rows.map((r) => r.type_chambre).filter(Boolean))).sort();
+        select.innerHTML =
+          `<option value="ALL">Toutes les chambres (${types.length} types)</option>` +
+          types.map((t) => `<option value="${t}">${t}</option>`).join("");
+        if (types.includes(currentVal)) {
+          select.value = currentVal;
+        }
+      }
+
+      /* ======================================================================
+         3. CALCULS DYNAMIQUES & RENDU COMPLET DE LA PAGE
+         ====================================================================== */
+      function recomputeAndRender() {
+        const rows = activeRoomFilter === "ALL"
+          ? allRawRows
+          : allRawRows.filter((r) => r.type_chambre === activeRoomFilter);
+
+        // --- A. Agrégats globaux ---
+        let totCap = 0;
+        let totOcc = 0;
+        let totCaBrut = 0;
+        let totComm = 0;
+        let totCaNet = 0;
+        let totResBrutes = 0;
+        let totAnnul = 0;
+        let totArr = 0;
+        let totNoShows = 0;
+        let totDirect = 0;
+        let totBooking = 0;
+        let totExpedia = 0;
+        let totAgences = 0;
+        let sumPrix = 0;
+        let sumPrixMarche = 0;
+
+        // Structures de regroupement
+        const byMonth = Array.from({ length: 12 }, (_, idx) => ({
+          ...MONTHS_INFO[idx],
+          count: 0,
+          cap: 0,
+          occ: 0,
+          sumPrix: 0,
+          sumMarche: 0,
+          arr: 0,
+          direct: 0,
+          caBrut: 0,
+          comm: 0,
+          caNet: 0,
+          rows: []
+        }));
+
+        const byRoomType = new Map();
+        const byPeriode = new Map();
+
+        rows.forEach((r) => {
+          const cap = num(r.capacite);
+          const occ = num(r.chambres_occupees);
+          const prix = num(r.prix_eur);
+          const marche = num(r.prix_marche_eur);
+          const resB = num(r.reservations_brutes);
+          const annul = num(r.annulations);
+          const arr = num(r.arrivees);
+          const ns = num(r.no_shows);
+          const dir = num(r.arrivees_direct);
+          const bkg = num(r.arrivees_booking);
+          const exp = num(r.arrivees_expedia);
+          const agc = num(r.arrivees_agences);
+          const brut = num(r.ca_brut_eur);
+          const comm = num(r.commissions_eur);
+          const net = num(r.ca_net_eur);
+
+          totCap += cap;
+          totOcc += occ;
+          totCaBrut += brut;
+          totComm += comm;
+          totCaNet += net;
+          totResBrutes += resB;
+          totAnnul += annul;
+          totArr += arr;
+          totNoShows += ns;
+          totDirect += dir;
+          totBooking += bkg;
+          totExpedia += exp;
+          totAgences += agc;
+          sumPrix += prix;
+          sumPrixMarche += marche;
+
+          // Mois
+          const mIdx = getMonthFromDate(r.date) - 1;
+          const mObj = byMonth[mIdx];
+          mObj.count += 1;
+          mObj.cap += cap;
+          mObj.occ += occ;
+          mObj.sumPrix += prix;
+          mObj.sumMarche += marche;
+          mObj.arr += arr;
+          mObj.direct += dir;
+          mObj.caBrut += brut;
+          mObj.comm += comm;
+          mObj.caNet += net;
+          mObj.rows.push(r);
+
+          // Type de chambre
+          const rt = r.type_chambre || "Non précisé";
+          if (!byRoomType.has(rt)) {
+            byRoomType.set(rt, { name: rt, count: 0, cap: 0, occ: 0, sumPrix: 0, caNet: 0, caBrut: 0 });
+          }
+          const rtObj = byRoomType.get(rt);
+          rtObj.count += 1;
+          rtObj.cap += cap;
+          rtObj.occ += occ;
+          rtObj.sumPrix += prix;
+          rtObj.caNet += net;
+          rtObj.caBrut += brut;
+
+          // Période
+          const per = r.periode || "Période standard";
+          if (!byPeriode.has(per)) {
+            byPeriode.set(per, {
+              name: per,
+              minDate: r.date,
+              maxDate: r.date,
+              count: 0,
+              cap: 0,
+              occ: 0,
+              sumPrix: 0,
+              arr: 0,
+              caBrut: 0,
+              caNet: 0
+            });
+          }
+          const pObj = byPeriode.get(per);
+          if (r.date && r.date < pObj.minDate) pObj.minDate = r.date;
+          if (r.date && r.date > pObj.maxDate) pObj.maxDate = r.date;
+          pObj.count += 1;
+          pObj.cap += cap;
+          pObj.occ += occ;
+          pObj.sumPrix += prix;
+          pObj.arr += arr;
+          pObj.caBrut += brut;
+          pObj.caNet += net;
+        });
+
+        // --- B. Mise à jour des 5 KPI (.shoji) ---
+        if (!isDataLoaded || rows.length === 0) {
+          ["kpi-ca-net", "kpi-occ", "kpi-adr", "kpi-arr", "kpi-direct"].forEach((id) => {
+            document.getElementById(id).textContent = "—";
+          });
+          ["kpi-ca-net-sub", "kpi-occ-sub", "kpi-adr-sub", "kpi-arr-sub", "kpi-direct-sub"].forEach((id) => {
+            document.getElementById(id).textContent = isDataLoaded
+              ? "Aucune ligne trouvée pour ce filtre."
+              : "En attente de lecture depuis Supabase…";
+          });
+        } else {
+          const occPct = totCap > 0 ? (totOcc / totCap) * 100 : 0;
+          const adr = totOcc > 0 ? totCaBrut / totOcc : 0;
+          const revpar = totCap > 0 ? totCaBrut / totCap : 0;
+          const avgMarche = rows.length > 0 ? sumPrixMarche / rows.length : 0;
+          const directPct = totArr > 0 ? (totDirect / totArr) * 100 : 0;
+          const bookingPct = totArr > 0 ? (totBooking / totArr) * 100 : 0;
+          const expediaPct = totArr > 0 ? (totExpedia / totArr) * 100 : 0;
+          const agencesPct = totArr > 0 ? (totAgences / totArr) * 100 : 0;
+
+          document.getElementById("kpi-ca-net").textContent = fmtEur(totCaNet, 0);
+          document.getElementById("kpi-ca-net-sub").textContent =
+            `CA Brut ${fmtEur(totCaBrut, 0)} · Comm. ${fmtEur(totComm, 0)}`;
+
+          document.getElementById("kpi-occ").textContent = `${fmtDec(occPct, 1)} %`;
+          document.getElementById("kpi-occ-sub").textContent =
+            `${fmtInt(totOcc)} nuitées vendues sur ${fmtInt(totCap)} disponibles`;
+
+          document.getElementById("kpi-adr").textContent = fmtEur(adr, 2);
+          document.getElementById("kpi-adr-sub").textContent =
+            `RevPAR ${fmtEur(revpar, 2)} · Marché moy. ${fmtEur(avgMarche, 2)}`;
+
+          document.getElementById("kpi-arr").textContent = fmtInt(totArr);
+          document.getElementById("kpi-arr-sub").textContent =
+            `${fmtInt(totResBrutes)} résa brutes · ${fmtInt(totAnnul)} annul. · ${fmtInt(totNoShows)} no-shows`;
+
+          document.getElementById("kpi-direct").textContent = `${fmtDec(directPct, 1)} %`;
+          document.getElementById("kpi-direct-sub").textContent =
+            `Booking ${fmtDec(bookingPct, 1)}% · Expedia ${fmtDec(expediaPct, 1)}% · Agences ${fmtDec(agencesPct, 1)}%`;
+        }
+
+        // --- C. Mise à jour des 4 cartes d'analyse dynamique ---
+        renderDynamicInsights({
+          rows,
+          byRoomType,
+          byMonth,
+          totArr,
+          totDirect,
+          totBooking,
+          totExpedia,
+          totAgences,
+          totComm,
+          totCaBrut,
+          totResBrutes,
+          totAnnul,
+          totNoShows,
+          sumPrix,
+          sumPrixMarche
+        });
+
+        // --- D. Mise à jour des 4 graphiques à barres ---
+        renderCharts(byMonth);
+
+        // --- E. Mise à jour du tableau des périodes ---
+        renderPeriodesTable(byPeriode);
+
+        // --- F. Mise à jour de la synthèse mensuelle ---
+        const occPctTotal = totCap > 0 ? (totOcc / totCap) * 100 : 0;
+        const avgMarcheTotal = rows.length > 0 ? sumPrixMarche / rows.length : 0;
+        renderSyntheseTable(byMonth, {
+          count: rows.length,
+          cap: totCap,
+          occ: totOcc,
+          occPct: occPctTotal,
+          avgPrix: rows.length ? sumPrix / rows.length : 0,
+          avgMarche: avgMarcheTotal,
+          arr: totArr,
+          direct: totDirect,
+          caBrut: totCaBrut,
+          comm: totComm,
+          caNet: totCaNet
+        });
+
+        // --- G. Mise à jour des 12 volets mensuels (20 colonnes) ---
+        renderMonthlyDetails(byMonth);
+      }
+
+      /* ======================================================================
+         4. RENDU DES 4 CARTES D'ANALYSE DYNAMIQUE
+         ====================================================================== */
+      function renderDynamicInsights(ctx) {
+        // 1. Par type de chambre
+        const roomList = document.getElementById("insight-rooms");
+        const roomsArr = Array.from(ctx.byRoomType.values()).sort((a, b) => b.caNet - a.caNet);
+        roomList.innerHTML = roomsArr.length
+          ? roomsArr
+              .map((rt) => {
+                const occ = rt.cap > 0 ? (rt.occ / rt.cap) * 100 : 0;
+                const avgP = rt.count > 0 ? rt.sumPrix / rt.count : 0;
+                return `<li><strong>${rt.name} :</strong> ${fmtEur(rt.caNet, 0)} de CA net (${fmtDec(occ, 1)} % d’occupation, tarif moyen affiché ${fmtEur(avgP, 2)}).</li>`;
+              })
+              .join("")
+          : "<li>Aucune donnée disponible.</li>";
+
+        // 2. Mix de distribution & commissions
+        const channelList = document.getElementById("insight-channels");
+        const commRate = ctx.totCaBrut > 0 ? (ctx.totComm / ctx.totCaBrut) * 100 : 0;
+        const share = (v) => (ctx.totArr > 0 ? fmtDec((v / ctx.totArr) * 100, 1) : "0,0");
+        channelList.innerHTML = `
+          <li><strong>Ventes directes :</strong> ${fmtInt(ctx.totDirect)} arrivées (${share(ctx.totDirect)} %), sans frais d’intermédiation.</li>
+          <li><strong>OTA &amp; Agences :</strong> Booking ${share(ctx.totBooking)} % (${fmtInt(ctx.totBooking)}), Expedia ${share(ctx.totExpedia)} % (${fmtInt(ctx.totExpedia)}), Agences ${share(ctx.totAgences)} % (${fmtInt(ctx.totAgences)}).</li>
+          <li><strong>Poids des commissions :</strong> ${fmtEur(ctx.totComm, 0)} au total, soit ${fmtDec(commRate, 2)} % du chiffre d’affaires brut.</li>
+        `;
+
+        // 3. Dynamique saisonnière
+        const seasonList = document.getElementById("insight-season");
+        const activeMonths = ctx.byMonth.filter((m) => m.count > 0);
+        if (activeMonths.length > 0) {
+          const bestRev = [...activeMonths].sort((a, b) => b.caNet - a.caNet)[0];
+          const lowRev = [...activeMonths].sort((a, b) => a.caNet - b.caNet)[0];
+          const bestOcc = [...activeMonths].sort((a, b) => (b.occ / (b.cap || 1)) - (a.occ / (a.cap || 1)))[0];
+          seasonList.innerHTML = `
+            <li><strong>Sommet de chiffre d’affaires :</strong> ${bestRev.name} domine avec ${fmtEur(bestRev.caNet, 0)} de CA net et ${fmtInt(bestRev.arr)} arrivées.</li>
+            <li><strong>Pic de fréquentation :</strong> ${bestOcc.name} atteint ${fmtDec((bestOcc.occ / (bestOcc.cap || 1)) * 100, 1)} % d’occupation (${fmtInt(bestOcc.occ)} chambres-nuits).</li>
+            <li><strong>Période la plus calme :</strong> ${lowRev.name} enregistre ${fmtEur(lowRev.caNet, 0)} de CA net (${fmtDec((lowRev.occ / (lowRev.cap || 1)) * 100, 1)} % d’occupation).</li>
+          `;
+        } else {
+          seasonList.innerHTML = "<li>En attente des enregistrements mensuels.</li>";
+        }
+
+        // 4. Positionnement tarifaire & déperdition
+        const pricingList = document.getElementById("insight-pricing");
+        const avgMaison = ctx.rows.length > 0 ? ctx.sumPrix / ctx.rows.length : 0;
+        const avgMarche = ctx.rows.length > 0 ? ctx.sumPrixMarche / ctx.rows.length : 0;
+        const diffPrix = avgMaison - avgMarche;
+        const diffPct = avgMarche > 0 ? (diffPrix / avgMarche) * 100 : 0;
+        const cancelRate = ctx.totResBrutes > 0 ? (ctx.totAnnul / ctx.totResBrutes) * 100 : 0;
+        const noShowRate = ctx.totResBrutes > 0 ? (ctx.totNoShows / ctx.totResBrutes) * 100 : 0;
+
+        pricingList.innerHTML = `
+          <li><strong>Indice tarifaire :</strong> tarif moyen maison de ${fmtEur(avgMaison, 2)} face à un marché à ${fmtEur(avgMarche, 2)} (${diffPrix >= 0 ? "+" : ""}${fmtDec(diffPct, 1)} %).</li>
+          <li><strong>Taux d’annulation :</strong> ${fmtInt(ctx.totAnnul)} annulations sur ${fmtInt(ctx.totResBrutes)} réservations brutes (${fmtDec(cancelRate, 1)} %).</li>
+          <li><strong>No-shows :</strong> ${fmtInt(ctx.totNoShows)} non-présentations constatées sur l’exercice (${fmtDec(noShowRate, 2)} %).</li>
+        `;
+      }
+
+      /* ======================================================================
+         5. RENDU DES 4 GRAPHIQUES À BARRES SYNCHRONISÉS
+         ====================================================================== */
+      function renderCharts(byMonth) {
+        const enriched = byMonth.map((m) => ({
+          ...m,
+          occPct: m.cap > 0 ? (m.occ / m.cap) * 100 : 0
+        }));
+
+        const maxCaNet = Math.max(1, ...enriched.map((m) => m.caNet));
+        const maxArr = Math.max(1, ...enriched.map((m) => m.arr));
+        const maxComm = Math.max(1, ...enriched.map((m) => m.comm));
+
+        const configs = [
+          { key: "caNet", getVal: (m) => m.caNet, max: maxCaNet * 1.06, tone: "tone-kin", fmt: (v) => fmtEur(v, 0) },
+          { key: "occ", getVal: (m) => m.occPct, max: 100, tone: "", fmt: (v) => fmtDec(v, 1) + " %" },
+          { key: "arr", getVal: (m) => m.arr, max: maxArr * 1.08, tone: "tone-matcha", fmt: (v) => fmtInt(v) },
+          { key: "comm", getVal: (m) => m.comm, max: maxComm * 1.08, tone: "tone-ai", fmt: (v) => fmtEur(v, 0) }
+        ];
+
+        configs.forEach((cfg) => {
+          const container = document.querySelector(`.bar-list[data-chart="${cfg.key}"]`);
+          if (!container) return;
+          container.innerHTML = enriched
+            .map((m) => {
+              const val = cfg.getVal(m);
+              const pct = Math.min(100, (val / cfg.max) * 100).toFixed(1);
+              return `
+                <div class="b" data-month="${m.id}" data-ca-net="${m.caNet}" data-occ="${m.occPct}" data-arr="${m.arr}" data-comm="${m.comm}" tabindex="0">
+                  <span class="b-month">${m.short}</span>
+                  <div class="b-track">
+                    <div class="b-fill ${cfg.tone}" style="--w:${pct}%"></div>
+                  </div>
+                  <span class="b-val">${cfg.fmt(val)}</span>
+                </div>
+              `;
+            })
+            .join("");
+        });
+      }
+
+      /* ======================================================================
+         6. RENDU DU TABLEAU DES PÉRIODES & SYNTHÈSE MENSUELLE
+         ====================================================================== */
+      function renderPeriodesTable(byPeriode) {
+        const tbody = document.getElementById("periodes-tbody");
+        const list = Array.from(byPeriode.values()).sort((a, b) => (a.minDate || "").localeCompare(b.minDate || ""));
+
+        if (list.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="10" style="text-align:center;color:var(--gris);padding:1rem;">Aucune période à afficher.</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = list
+          .map((p) => {
+            const occ = p.cap > 0 ? (p.occ / p.cap) * 100 : 0;
+            const avgP = p.count > 0 ? p.sumPrix / p.count : 0;
+            return `
+              <tr>
+                <td><span class="badge-period">${p.name}</span></td>
+                <td style="color:var(--gris);font-size:0.78rem;">${formatDateFR(p.minDate)} → ${formatDateFR(p.maxDate)}</td>
+                <td class="num">${fmtInt(p.count)}</td>
+                <td class="num">${fmtInt(p.cap)}</td>
+                <td class="num">${fmtInt(p.occ)}</td>
+                <td class="num o" style="--p:${occ.toFixed(1)}" data-occ="${occ.toFixed(1)}" data-ch="${p.occ}" data-cap="${p.cap}">${fmtDec(occ, 1)} %</td>
+                <td class="num">${fmtEur(avgP, 2)}</td>
+                <td class="num">${fmtInt(p.arr)}</td>
+                <td class="num">${fmtEur(p.caBrut, 0)}</td>
+                <td class="num key-metric">${fmtEur(p.caNet, 0)}</td>
+              </tr>
+            `;
+          })
+          .join("");
+      }
+
+      function renderSyntheseTable(byMonth, totals) {
+        const tbody = document.getElementById("synthese-tbody");
+        const tfoot = document.getElementById("synthese-tfoot");
+
+        tbody.innerHTML = byMonth
+          .map((m) => {
+            const occ = m.cap > 0 ? (m.occ / m.cap) * 100 : 0;
+            const avgP = m.count > 0 ? m.sumPrix / m.count : 0;
+            const avgM = m.count > 0 ? m.sumMarche / m.count : 0;
+            return `
+              <tr data-month-row="${m.id}">
+                <td><a href="#${m.slug}" style="color:inherit;text-decoration:none;font-weight:700;">${m.name}</a></td>
+                <td class="num">${fmtInt(m.count)}</td>
+                <td class="num">${fmtInt(m.cap)}</td>
+                <td class="num">${fmtInt(m.occ)}</td>
+                <td class="num o" style="--p:${occ.toFixed(1)}" data-occ="${occ.toFixed(1)}" data-ch="${m.occ}" data-cap="${m.cap}">${fmtDec(occ, 1)} %</td>
+                <td class="num">${fmtEur(avgP, 2)}</td>
+                <td class="num">${fmtEur(avgM, 2)}</td>
+                <td class="num">${fmtInt(m.arr)}</td>
+                <td class="num">${fmtInt(m.direct)}</td>
+                <td class="num">${fmtEur(m.caBrut, 0)}</td>
+                <td class="num">${fmtEur(m.comm, 0)}</td>
+                <td class="num key-metric">${fmtEur(m.caNet, 0)}</td>
+              </tr>
+            `;
+          })
+          .join("");
+
+        tfoot.innerHTML = `
+          <tr>
+            <td>Total / Moyenne 2026</td>
+            <td class="num">${fmtInt(totals.count)}</td>
+            <td class="num">${fmtInt(totals.cap)}</td>
+            <td class="num">${fmtInt(totals.occ)}</td>
+            <td class="num">${fmtDec(totals.occPct, 1)} %</td>
+            <td class="num">${fmtEur(totals.avgPrix, 2)}</td>
+            <td class="num">${fmtEur(totals.avgMarche, 2)}</td>
+            <td class="num">${fmtInt(totals.arr)}</td>
+            <td class="num">${fmtInt(totals.direct)}</td>
+            <td class="num">${fmtEur(totals.caBrut, 0)}</td>
+            <td class="num">${fmtEur(totals.comm, 0)}</td>
+            <td class="num" style="color:var(--shu)">${fmtEur(totals.caNet, 0)}</td>
+          </tr>
+        `;
+      }
+
+      /* ======================================================================
+         7. RENDU DES 12 VOLETS MENSUELS (20 COLONNES EXACTES SUPABASE)
+         ====================================================================== */
+      function roomBadgeClass(type) {
+        const t = String(type || "").toLowerCase();
+        if (t.includes("suite")) return "sui";
+        if (t.includes("sup")) return "sup";
+        return "std";
+      }
+
+      function renderMonthlyDetails(byMonth) {
+        const container = document.getElementById("months-container");
+        // Mémoriser quels panneaux étaient ouverts
+        const previouslyOpen = new Set(
+          Array.from(container.querySelectorAll("details.month-panel[open]")).map((el) => Number(el.dataset.monthPanel))
+        );
+        if (previouslyOpen.size === 0) previouslyOpen.add(1); // Janvier ouvert par défaut au premier chargement
+
+        const q = searchQuery.trim().toLowerCase();
+
+        container.innerHTML = byMonth
+          .map((m) => {
+            const filteredRows = q
+              ? m.rows.filter((r) => {
+                  const hay = `${r.id} ${r.date} ${formatDateFR(r.date)} ${r.jour} ${r.periode} ${r.type_chambre}`.toLowerCase();
+                  return hay.includes(q);
+                })
+              : m.rows;
+
+            const occMonth = m.cap > 0 ? (m.occ / m.cap) * 100 : 0;
+            const isOpen = q.length > 0 ? filteredRows.length > 0 : previouslyOpen.has(m.id);
+
+            const rowsHtml =
+              filteredRows.length === 0
+                ? `<tr><td colspan="20" style="text-align:center;color:var(--gris);padding:1rem;">Aucune entrée pour ce filtre en ${m.name}.</td></tr>`
+                : filteredRows
+                    .map((r) => {
+                      const cap = num(r.capacite);
+                      const occ = num(r.chambres_occupees);
+                      const pct = cap > 0 ? (occ / cap) * 100 : 0;
+                      return `
+                        <tr data-row-id="${r.id}">
+                          <td class="num col-extra" style="color:var(--gris)">#${r.id}</td>
+                          <td><strong>${formatDateFR(r.date)}</strong></td>
+                          <td class="col-extra" style="color:var(--gris)">${r.jour || "—"}</td>
+                          <td class="col-extra"><span class="badge-period">${r.periode || "—"}</span></td>
+                          <td><span class="badge-room ${roomBadgeClass(r.type_chambre)}">${r.type_chambre || "—"}</span></td>
+                          <td class="num col-extra">${fmtInt(cap)}</td>
+                          <td class="num editable-cell">${fmtEur(r.prix_eur, 2)}</td>
+                          <td class="num col-extra" style="color:var(--gris)">${fmtEur(r.prix_marche_eur, 2)}</td>
+                          <td class="num col-extra">${fmtInt(r.reservations_brutes)}</td>
+                          <td class="num col-extra">${fmtInt(r.annulations)}</td>
+                          <td class="num editable-cell">${fmtInt(r.arrivees)}</td>
+                          <td class="num col-extra">${fmtInt(r.no_shows)}</td>
+                          <td class="num o editable-cell" style="--p:${pct.toFixed(1)}" data-occ="${pct.toFixed(1)}" data-ch="${occ}" data-cap="${cap}">${fmtInt(occ)} / ${fmtInt(cap)} (${fmtDec(pct, 0)}%)</td>
+                          <td class="num col-extra">${fmtInt(r.arrivees_direct)}</td>
+                          <td class="num col-extra">${fmtInt(r.arrivees_booking)}</td>
+                          <td class="num col-extra">${fmtInt(r.arrivees_expedia)}</td>
+                          <td class="num col-extra">${fmtInt(r.arrivees_agences)}</td>
+                          <td class="num col-extra">${fmtEur(r.ca_brut_eur, 2)}</td>
+                          <td class="num col-extra">${fmtEur(r.commissions_eur, 2)}</td>
+                          <td class="num key-metric">${fmtEur(r.ca_net_eur, 2)}</td>
+                        </tr>
+                      `;
+                    })
+                    .join("");
+
+            return `
+              <details class="month-panel" id="${m.slug}" data-month-panel="${m.id}" ${isOpen ? "open" : ""}>
+                <summary>
+                  <div class="summary-left">
+                    ${FLOWER_SVGS[m.flower]}
+                    <div>
+                      <span class="month-title">${m.name} 2026</span>
+                      <span class="month-jp">${m.jp}</span>
+                    </div>
+                  </div>
+                  <div class="summary-stats">
+                    <span class="summary-pill">Occ. ${fmtDec(occMonth, 1)} %</span>
+                    <span class="summary-pill">${fmtInt(m.arr)} arr.</span>
+                    <span class="summary-pill" style="color:var(--shu)">Net ${fmtEur(m.caNet, 0)}</span>
+                    <span class="summary-pill">${filteredRows.length} lignes</span>
+                    <svg class="chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                  </div>
+                </summary>
+                <div class="table-scroll">
+                  <table class="interactive-table">
+                    <thead>
+                      <tr>
+                        <th class="num col-extra">ID</th>
+                        <th>Date</th>
+                        <th class="col-extra">Jour</th>
+                        <th class="col-extra">Période</th>
+                        <th>Type chambre</th>
+                        <th class="num col-extra">Cap.</th>
+                        <th class="num">Prix (€)</th>
+                        <th class="num col-extra">Marché (€)</th>
+                        <th class="num col-extra">Résa br.</th>
+                        <th class="num col-extra">Annul.</th>
+                        <th class="num">Arrivées</th>
+                        <th class="num col-extra">No-shows</th>
+                        <th class="num">Occupation</th>
+                        <th class="num col-extra">Direct</th>
+                        <th class="num col-extra">Booking</th>
+                        <th class="num col-extra">Expedia</th>
+                        <th class="num col-extra">Agences</th>
+                        <th class="num col-extra">CA Brut</th>
+                        <th class="num col-extra">Comm.</th>
+                        <th class="num">CA Net</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      ${rowsHtml}
+                    </tbody>
+                  </table>
+                </div>
+              </details>
+            `;
+          })
+          .join("");
+      }
+
+      /* ======================================================================
+         8. ABONNEMENT SUPABASE REALTIME & ÉDITION EN DIRECT (DOUBLE-CLIC)
+         ====================================================================== */
+      function initSupabaseRealtime() {
+        // Détection d'environnement restreint (Canvas / iframe) où WebSocket (wss://) est bloqué par la CSP
+        const isRestrictedSandbox =
+          window.self !== window.top ||
+          window.location.protocol === "blob:" ||
+          window.location.protocol === "about:";
+
+        const startSafeHttpPolling = () => {
+          setInterval(() => {
+            if (document.visibilityState === "visible") {
+              fetchAllReservations(true);
+            }
+          }, 30000);
+        };
+
+        if (isRestrictedSandbox) {
+          startSafeHttpPolling();
+          return;
+        }
+
+        try {
+          supabaseClient
+            .channel("reservations_hotel_changes")
+            .on("postgres_changes", { event: "*", schema: "public", table: TABLE_NAME }, (payload) => {
+              showToast(`Mise à jour temps réel détectée (${payload.eventType}) — actualisation…`);
+              fetchAllReservations(true);
+            })
+            .subscribe((status) => {
+              if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+                startSafeHttpPolling();
+              }
+            });
+        } catch (err) {
+          startSafeHttpPolling();
+        }
+      }
+
+      // Modale d'édition au double-clic sur une ligne du registre
+      const editModal = document.getElementById("edit-modal");
+      const editForm = document.getElementById("edit-form");
+
+      document.getElementById("months-container").addEventListener("dblclick", (e) => {
+        const tr = e.target.closest("tr[data-row-id]");
+        if (!tr) return;
+        const rowId = Number(tr.dataset.rowId);
+        const record = allRawRows.find((r) => Number(r.id) === rowId);
+        if (!record) return;
+
+        document.getElementById("edit-id").value = record.id;
+        document.getElementById("modal-title").textContent = `Modifier l’entrée #${record.id}`;
+        document.getElementById("modal-subtitle").textContent =
+          `${formatDateFR(record.date)} (${record.jour || ""}) · ${record.type_chambre} · Capacité : ${record.capacite} ch.`;
+
+        document.getElementById("edit-prix").value = num(record.prix_eur);
+        document.getElementById("edit-occ").value = num(record.chambres_occupees);
+        document.getElementById("edit-arr").value = num(record.arrivees);
+        document.getElementById("edit-annul").value = num(record.annulations);
+        document.getElementById("edit-ca-brut").value = num(record.ca_brut_eur);
+        document.getElementById("edit-comm").value = num(record.commissions_eur);
+
+        editModal.classList.add("open");
+        editModal.setAttribute("aria-hidden", "false");
+      });
+
+      document.getElementById("modal-cancel").addEventListener("click", () => {
+        editModal.classList.remove("open");
+        editModal.setAttribute("aria-hidden", "true");
+      });
+
+      editModal.addEventListener("click", (e) => {
+        if (e.target === editModal) {
+          editModal.classList.remove("open");
+          editModal.setAttribute("aria-hidden", "true");
+        }
+      });
+
+      editForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const id = Number(document.getElementById("edit-id").value);
+        const prix_eur = parseFloat(document.getElementById("edit-prix").value) || 0;
+        const chambres_occupees = parseInt(document.getElementById("edit-occ").value, 10) || 0;
+        const arrivees = parseInt(document.getElementById("edit-arr").value, 10) || 0;
+        const annulations = parseInt(document.getElementById("edit-annul").value, 10) || 0;
+        const ca_brut_eur = parseFloat(document.getElementById("edit-ca-brut").value) || 0;
+        const commissions_eur = parseFloat(document.getElementById("edit-comm").value) || 0;
+        const ca_net_eur = +(ca_brut_eur - commissions_eur).toFixed(2);
+
+        const { error } = await supabaseClient
+          .from(TABLE_NAME)
+          .update({
+            prix_eur,
+            chambres_occupees,
+            arrivees,
+            annulations,
+            ca_brut_eur,
+            commissions_eur,
+            ca_net_eur
+          })
+          .eq("id", id);
+
+        editModal.classList.remove("open");
+        editModal.setAttribute("aria-hidden", "true");
+
+        if (error) {
+          showToast(`Modification refusée par RLS Supabase : ${error.message}`);
+        } else {
+          showToast(`Entrée #${id} enregistrée dans Supabase !`);
+          fetchAllReservations(true);
+        }
+      });
+
+      /* ======================================================================
+         9. INTERACTIONS UI : HALO SHOJI, PETALES SAKURA, GRAPHIQUES & VISEUR CROISÉ
+         ====================================================================== */
+      document.querySelectorAll(".shoji").forEach((card) => {
+        card.addEventListener("mousemove", (e) => {
+          const rect = card.getBoundingClientRect();
+          card.style.setProperty("--mx", `${e.clientX - rect.left}px`);
+          card.style.setProperty("--my", `${e.clientY - rect.top}px`);
+        });
+      });
+
+      const ukiyoeStage = document.getElementById("ukiyoe-stage");
+      const petalsLayer = document.getElementById("sakura-petals-layer");
+      let lastPetalTime = 0;
+
+      if (ukiyoeStage && petalsLayer) {
+        ukiyoeStage.addEventListener("mousemove", (e) => {
+          const now = performance.now();
+          if (now - lastPetalTime < 140) return;
+          lastPetalTime = now;
+
+          const rect = ukiyoeStage.getBoundingClientRect();
+          const svgX = ((e.clientX - rect.left) / rect.width) * 480;
+          const svgY = ((e.clientY - rect.top) / rect.height) * 270;
+
+          const petal = document.createElementNS("http://www.w3.org/2000/svg", "path");
+          const size = 5 + Math.random() * 4;
+          petal.setAttribute(
+            "d",
+            `M ${svgX} ${svgY} C ${svgX + size} ${svgY - size}, ${svgX + size * 1.8} ${svgY + size * 0.4}, ${svgX} ${svgY + size * 1.4} C ${svgX - size * 1.8} ${svgY + size * 0.4}, ${svgX - size} ${svgY - size}, ${svgX} ${svgY} Z`
+          );
+          petal.setAttribute("fill", Math.random() > 0.35 ? "#f7cfd4" : "#f2aeb8");
+          petal.setAttribute("stroke", "#b8332a");
+          petal.setAttribute("stroke-width", "0.4");
+          petal.classList.add("petal-particle");
+
+          petalsLayer.appendChild(petal);
+          setTimeout(() => {
+            if (petal.parentNode) petal.parentNode.removeChild(petal);
+          }, 4500);
+        });
+      }
+
+      // Infobulle & synchronisation des graphiques
+      const tooltip = document.getElementById("washi-tooltip");
+      const chartsContainer = document.getElementById("charts-container");
+
+      function showTooltip(html, clientX, clientY) {
+        tooltip.innerHTML = html;
+        tooltip.classList.add("visible");
+        tooltip.setAttribute("aria-hidden", "false");
+
+        const pad = 16;
+        const rect = tooltip.getBoundingClientRect();
+        let x = clientX + pad;
+        let y = clientY + pad;
+
+        if (x + rect.width > window.innerWidth - 10) x = clientX - rect.width - pad;
+        if (y + rect.height > window.innerHeight - 10) y = clientY - rect.height - pad;
+
+        tooltip.style.transform = `translate3d(${Math.max(8, x)}px, ${Math.max(8, y)}px, 0) scale(1)`;
+      }
+
+      function hideTooltip() {
+        tooltip.classList.remove("visible");
+        tooltip.setAttribute("aria-hidden", "true");
+      }
+
+      let activeSyncMonth = null;
+
+      function syncMonthHighlight(monthId) {
+        if (activeSyncMonth === monthId) return;
+        activeSyncMonth = monthId;
+
+        document.querySelectorAll(".bar-list").forEach((list) => {
+          list.classList.toggle("has-hover", monthId !== null);
+        });
+
+        document.querySelectorAll(".b").forEach((bar) => {
+          const isMatch = monthId !== null && Number(bar.dataset.month) === monthId;
+          bar.classList.toggle("is-active", isMatch);
+          bar.classList.toggle("sync-highlight", isMatch);
+        });
+
+        document.querySelectorAll("#synthese-tbody tr").forEach((row) => {
+          const isMatch = monthId !== null && Number(row.dataset.monthRow) === monthId;
+          row.classList.toggle("sync-row", isMatch);
+        });
+      }
+
+      if (chartsContainer) {
+        chartsContainer.addEventListener("mousemove", (e) => {
+          const bar = e.target.closest(".b");
+          if (!bar) {
+            if (activeSyncMonth !== null) {
+              syncMonthHighlight(null);
+              hideTooltip();
+            }
+            return;
+          }
+
+          const mId = Number(bar.dataset.month);
+          const mInfo = MONTHS_INFO[mId - 1];
+          syncMonthHighlight(mId);
+
+          const caNet = num(bar.dataset.caNet);
+          const occ = num(bar.dataset.occ);
+          const arr = num(bar.dataset.arr);
+          const comm = num(bar.dataset.comm);
+
+          const html = `
+            <div class="tt-head">
+              <span>${mInfo.name} 2026</span>
+              <span style="font-size:0.74rem;color:var(--gris)">${mInfo.jp.split("·")[0]}</span>
+            </div>
+            <div class="tt-row"><span>CA Net :</span><strong>${fmtEur(caNet, 0)}</strong></div>
+            <div class="tt-row"><span>Occupation :</span><strong>${fmtDec(occ, 1)} %</strong></div>
+            <div class="tt-row"><span>Arrivées :</span><strong>${fmtInt(arr)}</strong></div>
+            <div class="tt-row"><span>Commissions :</span><strong>${fmtEur(comm, 0)}</strong></div>
+            <div class="tt-bar-wrap"><div class="tt-bar-fill" style="width:${Math.min(100, occ)}%"></div></div>
+          `;
+          showTooltip(html, e.clientX, e.clientY);
+        });
+
+        chartsContainer.addEventListener("mouseleave", () => {
+          syncMonthHighlight(null);
+          hideTooltip();
+        });
+
+        chartsContainer.addEventListener("click", (e) => {
+          const bar = e.target.closest(".b");
+          if (!bar) return;
+          const mId = Number(bar.dataset.month);
+          const mInfo = MONTHS_INFO[mId - 1];
+          const targetDetails = document.getElementById(mInfo.slug);
+          if (targetDetails) {
+            targetDetails.open = true;
+            targetDetails.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+        });
+      }
+
+      // Délégation 60 fps : viseur croisé ligne/colonne + infobulle occupation td.o
+      let activeTable = null;
+      let activeColIndex = -1;
+
+      function clearColumnHighlight() {
+        if (!activeTable || activeColIndex < 0) return;
+        const cells = activeTable.querySelectorAll(".col-hover");
+        for (let i = 0; i < cells.length; i++) cells[i].classList.remove("col-hover");
+        activeTable = null;
+        activeColIndex = -1;
+      }
+
+      function applyColumnHighlight(table, colIndex) {
+        if (activeTable === table && activeColIndex === colIndex) return;
+        clearColumnHighlight();
+        if (!table || colIndex < 0) return;
+        activeTable = table;
+        activeColIndex = colIndex;
+        const rows = table.rows;
+        for (let r = 0; r < rows.length; r++) {
+          const cell = rows[r].cells[colIndex];
+          if (cell) cell.classList.add("col-hover");
+        }
+      }
+
+      document.addEventListener("mousemove", (e) => {
+        const cell = e.target.closest("table.interactive-table td, table.interactive-table th");
+        if (!cell) {
+          if (activeTable) clearColumnHighlight();
+          if (!e.target.closest(".b")) hideTooltip();
+          return;
+        }
+
+        const table = cell.closest("table.interactive-table");
+        applyColumnHighlight(table, cell.cellIndex);
+
+        const occCell = e.target.closest("td.o");
+        if (occCell) {
+          const occVal = parseFloat(occCell.dataset.occ || "0");
+          const chVal = occCell.dataset.ch || "0";
+          const capVal = occCell.dataset.cap || "0";
+          let statut = "Fréquentation modérée";
+          if (occVal >= 95) statut = "Maison complète / Quasi complète";
+          else if (occVal >= 80) statut = "Forte affluence";
+          else if (occVal >= 65) statut = "Activité équilibrée";
+
+          const html = `
+            <div class="tt-head">
+              <span>Taux d’occupation</span>
+              <span>${fmtDec(occVal, 1)} %</span>
+            </div>
+            <div class="tt-row"><span>Chambres :</span><strong>${fmtInt(chVal)} / ${fmtInt(capVal)} ch.</strong></div>
+            <div class="tt-row"><span>Statut :</span><strong>${statut}</strong></div>
+            <div class="tt-bar-wrap"><div class="tt-bar-fill" style="width:${Math.min(100, occVal)}%"></div></div>
+          `;
+          showTooltip(html, e.clientX, e.clientY);
+        } else if (!e.target.closest(".b")) {
+          hideTooltip();
+        }
+      });
+
+      /* ======================================================================
+         10. CONTRÔLES UTILISATEUR (FILTRE CHAMBRE, RECHERCHE, THÈME, VOLETS)
+         ====================================================================== */
+      document.getElementById("room-filter").addEventListener("change", (e) => {
+        activeRoomFilter = e.target.value;
+        recomputeAndRender();
+      });
+
+      document.getElementById("btn-refresh").addEventListener("click", () => {
+        fetchAllReservations(false);
+      });
+
+      document.getElementById("search-box").addEventListener("input", (e) => {
+        searchQuery = e.target.value;
+        recomputeAndRender();
+      });
+
+      document.querySelector(".month-nav").addEventListener("click", (e) => {
+        const link = e.target.closest("a[href^='#m-']");
+        if (!link) return;
+        const panel = document.getElementById(link.getAttribute("href").slice(1));
+        if (panel) panel.open = true;
+      });
+
+      document.getElementById("btn-expand-all").addEventListener("click", () => {
+        document.querySelectorAll("details.month-panel").forEach((d) => (d.open = true));
+      });
+
+      document.getElementById("btn-collapse-all").addEventListener("click", () => {
+        document.querySelectorAll("details.month-panel").forEach((d) => (d.open = false));
+      });
+
+      const btnEssential = document.getElementById("btn-essential-view");
+      const statusLabel = document.getElementById("view-status-label");
+
+      btnEssential.addEventListener("click", () => {
+        const isEssential = document.body.classList.toggle("essential-view");
+        btnEssential.classList.toggle("is-active", isEssential);
+        btnEssential.setAttribute("aria-pressed", String(isEssential));
+        statusLabel.textContent = isEssential
+          ? "Affichage : Vue essentielle (6 colonnes clés)"
+          : "Affichage : 20 colonnes complètes";
+      });
+
+      const themeToggle = document.getElementById("theme-toggle");
+      const themeLabel = document.getElementById("theme-label");
+
+      themeToggle.addEventListener("click", () => {
+        const current = document.documentElement.getAttribute("data-theme");
+        const isDarkSystem = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        const next = current === "dark" || (!current && isDarkSystem) ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", next);
+        themeLabel.textContent = next === "dark" ? "Mode Papier" : "Mode Nuit";
+      });
+
+      const backToTopBtn = document.getElementById("back-to-top");
+      window.addEventListener("scroll", () => backToTopBtn.classList.toggle("show", window.scrollY > 420), { passive: true });
+      backToTopBtn.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+
+      /* ======================================================================
+         11. DÉMARRAGE INITIAL
+         ====================================================================== */
+      fetchAllReservations(false);
+      initSupabaseRealtime();
+    })();
+  </script>
+</body>
+</html>
